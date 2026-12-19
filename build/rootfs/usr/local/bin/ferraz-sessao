@@ -1,0 +1,26 @@
+#!/bin/bash
+# Corre em cada login no XFCE.
+M="$HOME/.config/ferrazos"; mkdir -p "$M"
+if [ ! -f "$M/papel-ok" ]; then
+  sleep 4
+  for mon in $(xrandr --query | awk '/ connected/{print $1}'); do
+    for ws in 0 1; do
+      p="/backdrop/screen0/monitor$mon/workspace$ws"
+      xfconf-query -c xfce4-desktop -p "$p/last-image" -n -t string -s /usr/share/backgrounds/ferrazos/fundo.png
+      xfconf-query -c xfce4-desktop -p "$p/image-style" -n -t int -s 5
+    done
+  done
+  # no primeiro início o xfdesktop nem sempre pinta o fundo: reinicia-o
+  xfdesktop -Q >/dev/null 2>&1; setsid -f xfdesktop >/dev/null 2>&1
+  touch "$M/papel-ok"
+fi
+if grep -qw ferraz.instalar /proc/cmdline; then
+  D="$(xdg-user-dir DESKTOP)"; mkdir -p "$D"
+  install -m 755 /usr/share/ferrazos/instalar-ferrazos.desktop "$D/"
+  gio set -t string "$D/instalar-ferrazos.desktop" metadata::xfce-exe-checksum \
+    "$(sha256sum "$D/instalar-ferrazos.desktop" | cut -d' ' -f1)" 2>/dev/null
+  # abre logo o instalador; sem intro nem assistente
+  exec gio launch "$D/instalar-ferrazos.desktop"
+fi
+/usr/local/bin/ferraz-intro
+[ -f "$M/boasvindas-feito" ] || exec /usr/local/bin/ferraz-primeiro

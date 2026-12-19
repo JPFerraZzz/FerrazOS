@@ -1,0 +1,4 @@
+{
+  "logo": { "type": "file", "source": "/usr/share/ferrazos/logo.txt", "color": { "1": "green" } },
+  "modules": ["title", "separator", "os", "host", "kernel", "uptime", "packages", "shell", "de", "cpu", "memory", "disk", "battery"]
+}

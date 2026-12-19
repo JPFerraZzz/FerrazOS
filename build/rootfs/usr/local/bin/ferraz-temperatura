@@ -1,0 +1,13 @@
+#!/bin/bash
+# Temperatura do processador para o painel (genmon).
+t=0
+for f in /sys/class/thermal/thermal_zone*/temp /sys/class/hwmon/hwmon*/temp1_input; do
+  [ -r "$f" ] || continue
+  v=$(( $(cat "$f" 2>/dev/null || echo 0) / 1000 ))
+  [ "$v" -gt "$t" ] && t=$v
+done
+if [ "$t" -gt 0 ]; then
+  cor="#bee6ff"; [ "$t" -ge 70 ] && cor="#ff6a1f"
+  echo "<txt><span foreground='$cor'>${t}°C</span></txt>"
+  echo "<tool>Temperatura do processador</tool>"
+else echo "<txt></txt>"; fi

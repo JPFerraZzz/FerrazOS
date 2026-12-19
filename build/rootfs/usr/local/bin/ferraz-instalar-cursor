@@ -1,0 +1,19 @@
+#!/bin/bash
+# Descarrega o editor Cursor (AppImage oficial) para ~/Aplicações. Não vem no ISO: é software proprietário
+# que se atualiza sozinho, por isso fica para instalar quando se quer.
+set -e
+D="$HOME/Aplicações"
+mkdir -p "$D" "$HOME/.local/share/applications"
+echo "A descarregar o Cursor (AppImage oficial)..."
+curl -fL --progress-bar -o "$D/Cursor.AppImage" "https://api2.cursor.sh/updates/download/golden/linux-x64/cursor/latest"
+chmod +x "$D/Cursor.AppImage"
+cat > "$HOME/.local/share/applications/cursor.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Cursor
+Comment=Editor de código com IA
+Exec=$D/Cursor.AppImage --no-sandbox
+Icon=accessories-text-editor
+Categories=Development;
+EOF
+echo "Pronto: $D/Cursor.AppImage"

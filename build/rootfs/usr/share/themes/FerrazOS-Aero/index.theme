@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=FerrazOS-Aero
+Comment=Aero Noturno: vidro escuro, brilho suave e menta
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=FerrazOS-Aero
+MetacityTheme=Arc-Dark
+IconTheme=Papirus-Dark

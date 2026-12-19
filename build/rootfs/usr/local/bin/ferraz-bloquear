@@ -1,0 +1,3 @@
+#!/bin/bash
+paplay /usr/share/sounds/ferrazos/stereo/screen-lock.wav 2>/dev/null &
+exec xflock4

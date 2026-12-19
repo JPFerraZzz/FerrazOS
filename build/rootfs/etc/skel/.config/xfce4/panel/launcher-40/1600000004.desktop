@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Projetos
+Comment=Hub de projetos
+Exec=ferraz-projetos
+Icon=ferrazos
+Terminal=false
+StartupNotify=true

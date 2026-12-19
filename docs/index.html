@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<script>if(localStorage.getItem('tema')==='claro')document.documentElement.dataset.tema='claro'</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FerrazOS: o meu Linux, numa pen ou no portátil</title>
+<meta name="description" content="FerrazOS é o sistema Linux que montei para mim, baseado em Ubuntu: corre numa pen com cofre cifrado ou instala-se com o disco cifrado.">
+<link rel="canonical" href="https://jpferrazzz.github.io/FerrazOS/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:site_name" content="FerrazOS">
+<meta property="og:url" content="https://jpferrazzz.github.io/FerrazOS/">
+<meta property="og:title" content="FerrazOS: o meu Linux">
+<meta property="og:description" content="FerrazOS é o sistema Linux que montei para mim, baseado em Ubuntu: corre numa pen com cofre cifrado ou instala-se com o disco cifrado.">
+<meta property="og:image" content="https://jpferrazzz.github.io/FerrazOS/img/partilha.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="O ambiente de trabalho do FerrazOS">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#040a24">
+<link rel="icon" href="img/cursor.svg">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<nav class="margem">
+  <a class="marca" href="#topo"><img src="img/cursor.svg" alt="" width="13" height="19"><span>FERRAZ<span class="os">OS</span></span></a>
+  <div class="ligacoes"><a href="#sistema">Sistema</a><a href="#modos">Modos</a><a href="#ferramentas">Ferramentas</a><a href="#porque">Porquê</a></div>
+  <button type="button" class="tema" role="switch" aria-checked="false" aria-label="Tema claro"><i></i></button>
+  <a class="botao pequeno" href="https://github.com/JPFerraZzz/FerrazOS#instalar">Instalar</a>
+</nav>
+
+<main id="topo">
+<header class="capa margem">
+  <h1>Ferraz<span class="os">OS</span></h1>
+  <p>O meu Linux. Numa pen que não deixa rasto, ou no portátil com o disco cifrado.</p>
+  <div class="acoes"><a class="botao" href="https://github.com/JPFerraZzz/FerrazOS#instalar">Instalar no teu PC</a><a class="botao outro" href="https://github.com/JPFerraZzz/FerrazOS">Ver o código</a></div>
+  <p class="nota">Baseado em Ubuntu 26.04 LTS com XFCE. Imagem de 4,8 GB.</p>
+  <div class="ecra-grande"><img src="img/ambiente.webp" alt="Ambiente de trabalho do FerrazOS" width="1280" height="800" fetchpriority="high"></div>
+</header>
+
+<section class="margem" id="sistema">
+  <h2>Conhece o sistema</h2>
+<article class="funcao"><div class="texto"><h3>Um ambiente com a minha cara</h3><p>Fundo de metal líquido, cursor em píxeis e widgets no ambiente de trabalho: hora, processador, memória, rede, sessão e os meus projetos.</p></div><div class="moldura"><img src="img/widgets.webp" alt="Os widgets do FerrazOS: hora, sistema, rede, sessão e projetos" width="796" height="828" loading="lazy"></div></article>
+<article class="funcao"><div class="texto"><h3>Super + Espaço</h3><p>A central de comandos junta o que uso todos os dias: projetos, modo foco, modo hacking, poupança, Tailscale, Wi-Fi, diagnóstico e capturas.</p></div><div class="moldura"><img src="img/central.webp" alt="Central de comandos aberta sobre o ambiente" width="640" height="542" loading="lazy"></div></article>
+<article class="funcao"><div class="texto"><h3>Tudo arrumado por tema</h3><p>O menu separa as ferramentas por Desenvolvimento, Hacking, Laboratório, Criptografia e Estudo, cada uma com uma linha a dizer para que serve.</p></div><div class="moldura"><img src="img/menu.webp" alt="Menu de aplicações na categoria Hacking" width="640" height="580" loading="lazy"></div></article>
+<article class="funcao"><div class="texto"><h3>Um terminal com nomes do Olimpo</h3><p>zeus atualiza tudo, hades limpa o que sobra e cerbero mostra as portas à escuta. Escreve olimpo para ver a lista.</p></div><div class="moldura"><img src="img/terminal.webp" alt="Terminal com os atalhos do Olimpo" width="728" height="466" loading="lazy"></div></article>
+</section>
+
+<section class="modos margem" id="modos">
+  <h2>Uma pen ou o portátil</h2>
+  <div class="dois">
+    <article><img src="img/login.webp" alt="Ecrã de entrada do FerrazOS" width="1280" height="800" loading="lazy"><h3>Pen live</h3><p>Liga a pen a qualquer computador e tens o teu sistema. Ao desligar, nada fica guardado. Com o cofre cifrado, só fica o que lá puseres.</p></article>
+    <article><img src="img/instalador.webp" alt="Instalador do FerrazOS" width="1280" height="800" loading="lazy"><h3>Instalado no disco</h3><p>O instalador trata do disco, cifra-o e cria o teu utilizador. Depois ocupa cerca de 8 GB.</p></article>
+  </div>
+</section>
+
+<section class="seguranca margem">
+  <div class="dois">
+    <div><h2>Fechado por omissão</h2><div class="quatro"><div><h3>Disco cifrado</h3><p>A instalação cifra o disco com LUKS. Sem a frase-chave, os dados não se leem.</p></div><div><h3>Sem rasto na pen</h3><p>A sessão live corre em memória e não toca no disco do computador.</p></div><div><h3>Firewall fechada</h3><p>Todas as ligações de entrada são recusadas por omissão.</p></div><div><h3>Sem telemetria</h3><p>Não traz snap nem os serviços de recolha de dados do Ubuntu.</p></div></div></div>
+    <div class="moldura"><img src="img/frase.webp" alt="Pedido da frase-chave ao arrancar" width="1280" height="800" loading="lazy"></div>
+  </div>
+</section>
+
+<section class="ferramentas margem" id="ferramentas">
+  <h2>O que vem instalado</h2>
+<div class="linha"><h3>Desenvolvimento</h3><p>VSCodium, Claude Code, Lazarus, Neovim, Python, Node.js, Go, GCC, Free Pascal, Docker, Git, tmux.</p></div>
+<div class="linha"><h3>Recolha de informação</h3><p>Nmap, Masscan, arp-scan, Netdiscover, DNSRecon, Recon-ng, Sublist3r, Sherlock, WhatWeb, ExifTool.</p></div>
+<div class="linha"><h3>Aplicações web</h3><p>sqlmap, Nikto, Gobuster, ffuf, wfuzz, Wapiti, sslscan, testssl.sh, mitmproxy.</p></div>
+<div class="linha"><h3>Exploits</h3><p>Metasploit, pwntools, radare2, GDB, checksec, NASM, strace, ltrace.</p></div>
+<div class="linha"><h3>Wi-Fi</h3><p>Wifite, aircrack-ng, Reaver, Bully, mdk4, hcxdumptool, coWPAtty, MAC Changer.</p></div>
+<div class="linha"><h3>Hardware e rádio</h3><p>minicom, OpenOCD, flashrom, avrdude, esptool, PulseView, RTL-SDR, Gqrx, Ubertooth.</p></div>
+<div class="linha"><h3>Redes e palavras-passe</h3><p>Wireshark, tcpdump, Ettercap, Tor, proxychains, John the Ripper, hashcat, Hydra, Medusa.</p></div>
+<div class="linha"><h3>Forense</h3><p>binwalk, foremost, TestDisk, Sleuth Kit, ddrescue, chkrootkit, rkhunter, Lynis.</p></div>
+<div class="linha"><h3>Dia a dia</h3><p>Brave, LibreOffice, VLC, Xournal++, CherryTree, KeePassXC, RustDesk, máquinas virtuais.</p></div>
+  <p>As ferramentas de segurança só se usam em sistemas teus ou com autorização escrita.</p>
+</section>
+
+<section class="carta margem" id="porque">
+  <h2>Porque o criei</h2>
+  <div>
+    <p>Criei o FerrazOS para mim. Queria as ferramentas que uso, com a minha marca, numa pen que levo para qualquer computador e no meu portátil.</p>
+    <p>Faz parte do meu currículo: mostra o que consigo montar, testar e corrigir, do menu de arranque ao instalador.</p>
+    <p>Desenvolvi-o com a ajuda de inteligência artificial (o Claude, da Anthropic). O sistema não tem inteligência artificial integrada nem a correr em segundo plano; traz o Claude Code como ferramenta, que só faz alguma coisa se o abrires e iniciares sessão.</p>
+    <p>João Ferraz · <a href="https://jpferraz.netlify.app">portefólio</a> · <a href="https://github.com/JPFerraZzz">GitHub</a></p>
+  </div>
+</section>
+
+<section class="instalar margem" id="instalar">
+  <h2>Instalar no teu PC</h2>
+  <p class="antes">Constróis as tuas imagens a partir do código. Precisas de Linux, Docker, cerca de 60 GB livres e internet. A primeira vez demora mais de uma hora.</p>
+  <ol class="passos">
+    <li><h3>Construir</h3><pre>git clone https://github.com/JPFerraZzz/FerrazOS.git
+cd FerrazOS
+FERRAZOS_WORK="$HOME/ferrazos-build" ./construir.sh</pre><p>Ficam em <code>ferrazos-build/saida/</code> duas imagens: <code>live</code> e <code>instalar</code>.</p></li>
+    <li><h3>Gravar a pen</h3><pre>lsblk
+sudo ./ferramentas/gravar-pen.sh \
+  ~/ferrazos-build/saida/ferrazos-1.0-live-amd64.iso \
+  /dev/sdX --cofre</pre><p><strong>Apaga a pen toda.</strong> Confirma o nome dela com <code>lsblk</code>.</p></li>
+    <li><h3>Instalar no disco</h3><p>Copia a imagem <code>instalar</code> para uma pen com Ventoy, ou grava-a numa pen. Arranca por ela (nos ThinkPad, F12), escolhe o disco, define a frase-chave e cria o teu utilizador.</p><p><strong>O disco escolhido é apagado.</strong> Sem a frase-chave não há forma de recuperar os dados.</p></li>
+  </ol>
+</section>
+
+<section class="perguntas margem">
+  <h2>Perguntas</h2>
+  <div><div class="ac"><button type="button" aria-expanded="false">Em que se baseia?<i></i></button><div class="corpo"><div><p>Ubuntu 26.04 LTS com o ambiente XFCE.</p></div></div></div>
+    <div class="ac"><button type="button" aria-expanded="false">Qual é a palavra-passe da pen live?<i></i></button><div class="corpo"><div><p>Utilizador <code>ferraz</code>, palavra-passe <code>ferraz</code>. Muda-a no primeiro arranque. Este utilizador é apagado quando instalas o sistema.</p></div></div></div>
+    <div class="ac"><button type="button" aria-expanded="false">Já foi testado em computadores reais?<i></i></button><div class="corpo"><div><p>Os testes foram feitos em máquina virtual, com Secure Boot. Em hardware real pode haver diferenças, por exemplo no Wi-Fi ou na suspensão.</p></div></div></div>
+    <div class="ac"><button type="button" aria-expanded="false">Posso mudar a marca e as ferramentas?<i></i></button><div class="corpo"><div><p>Sim. Os pacotes estão em <code>build/pacotes</code>, a configuração em <code>build/rootfs</code> e a marca em <code>marca</code>.</p></div></div></div></div>
+</section>
+</main>
+
+<footer class="margem">
+  <span class="marca">FERRAZ<span class="os">OS</span></span>
+  <a href="https://github.com/JPFerraZzz/FerrazOS">Código no GitHub</a>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>

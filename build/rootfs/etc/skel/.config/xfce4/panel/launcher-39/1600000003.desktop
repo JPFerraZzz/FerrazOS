@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Ficheiros
+Comment=Gestor de ficheiros
+Exec=thunar
+Icon=system-file-manager
+Terminal=false
+StartupNotify=true

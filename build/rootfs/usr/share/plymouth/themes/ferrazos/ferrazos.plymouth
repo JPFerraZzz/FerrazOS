@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=FerrazOS
+Description=Aero Noturno: nuvem de pontos que converge no símbolo
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/ferrazos
+ScriptFile=/usr/share/plymouth/themes/ferrazos/ferrazos.script

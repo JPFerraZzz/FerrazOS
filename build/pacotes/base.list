@@ -1,0 +1,12 @@
+# Sistema, arranque e hardware (ThinkPad e genérico)
+linux-generic linux-firmware firmware-sof-signed intel-microcode amd64-microcode
+initramfs-tools live-boot live-boot-initramfs-tools
+btrfs-progs cryptsetup cryptsetup-initramfs gdisk parted dosfstools e2fsprogs
+shim-signed grub-efi-amd64-signed grub-efi-amd64-bin grub-pc-bin grub-common grub2-common efibootmgr mokutil
+systemd-resolved netplan.io network-manager wpasupplicant wireless-regdb
+sudo locales language-pack-pt language-pack-gnome-pt console-setup keyboard-configuration tzdata
+ufw apparmor apparmor-utils apparmor-profiles unattended-upgrades
+thermald power-profiles-daemon fwupd fprintd libpam-fprintd bolt
+bluez upower udisks2 zstd unzip zip p7zip-full nano less man-db bash-completion htop fastfetch
+python3 zenity yad
+python3-gi gir1.2-gtk-3.0

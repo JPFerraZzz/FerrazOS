@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Papel de parede vivo do FerrazOS: as cenas do protetor, devagar e por baixo de tudo.
+Muda de cenas com o modo de uso (~/.config/ferrazos/modo). Esconde-se sozinho com bateria (poupa energia) e volta com a ficha ligada.
+Desligar: ferraz-papel-alternar   (ou criar ~/.config/ferrazos/papel-vivo). Desligado por defeito."""
+import glob
+import os
+
+import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+gi.require_version("WebKit2", "4.1")
+from gi.repository import Gdk, Gio, GLib, Gtk, WebKit2  # noqa: E402
+
+CFG = os.path.expanduser("~/.config/ferrazos")
+if not os.path.exists(CFG + "/papel-vivo"):
+    raise SystemExit(0)  # por defeito fica o papel de parede estático: CPU e RAM em repouso perto de zero
+
+
+def na_bateria():
+    for a in glob.glob("/sys/class/power_supply/A[CD]*/online") + glob.glob("/sys/class/power_supply/ACAD/online"):
+        try:
+            return open(a).read().strip() == "0"
+        except OSError:
+            pass
+    return False
+
+
+SEMPRE = os.path.exists(CFG + "/papel-vivo-sempre")   # ignora a regra da bateria
+
+ecra = Gdk.Screen.get_default()
+mon = ecra.get_display().get_primary_monitor() or ecra.get_display().get_monitor(0)
+g = mon.get_geometry()
+jan = Gtk.Window()
+jan.set_decorated(False)
+jan.set_type_hint(Gdk.WindowTypeHint.DESKTOP)
+jan.set_skip_taskbar_hint(True)
+jan.set_accept_focus(False)
+jan.stick()
+jan.move(g.x, g.y)
+jan.set_default_size(g.width, g.height)
+
+vista = WebKit2.WebView()
+st = vista.get_settings()
+st.set_property("allow-file-access-from-file-urls", True)
+vista.load_uri("file:///usr/share/ferrazos/protetor/index.html?papel")
+jan.add(vista)
+
+
+def modo():
+    try:
+        return open(CFG + "/modo").read().strip() or "normal"
+    except OSError:
+        return "normal"
+
+
+def aplicar(*_):
+    vista.run_javascript(f"window.setModo && setModo({modo()!r})", None, None, None)
+
+
+vista.connect("load-changed", lambda v, ev: aplicar() if ev == WebKit2.LoadEvent.FINISHED else None)
+os.makedirs(CFG, exist_ok=True)
+mf = Gio.File.new_for_path(CFG).monitor_directory(Gio.FileMonitorFlags.NONE, None)
+mf.connect("changed", lambda m, f, o, e: aplicar() if f.get_basename() == "modo" else None)
+jan.connect("destroy", Gtk.main_quit)
+
+
+def vigia(*_):
+    """Com bateria a janela esconde-se (o WebKit pára de desenhar: custo ~0); com a ficha ligada volta."""
+    esconder = na_bateria() and not SEMPRE
+    if esconder and jan.get_visible():
+        jan.hide()
+    elif not esconder and not jan.get_visible():
+        jan.show_all()
+    return True
+
+
+if not (na_bateria() and not SEMPRE):
+    jan.show_all()
+GLib.timeout_add_seconds(15, vigia)
+Gtk.main()

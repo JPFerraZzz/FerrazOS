@@ -1,0 +1,12 @@
+rendezvous_server = ''
+nat_type = 0
+serial = 0
+
+[options]
+custom-rendezvous-server = '127.0.0.1'
+relay-server = '127.0.0.1'
+direct-server = 'Y'
+direct-access-port = '21118'
+whitelist = '100.64.0.0/10'
+verification-method = 'use-permanent-password'
+enable-lan-discovery = 'N'

@@ -1,0 +1,10 @@
+#!/bin/bash
+# Botão do painel (genmon): mostra se o Tailscale está ligado e, ao clicar, liga ou desliga.
+if tailscale status --json 2>/dev/null | grep -q '"BackendState": *"Running"'; then
+  echo "<txt><span foreground='#bee6ff'>●</span> TAILSCALE</txt>"
+  echo "<tool>Tailscale ligado ($(tailscale ip -4 2>/dev/null | head -1)). Clica para desligar.</tool>"
+else
+  echo "<txt><span foreground='#ff6a1f'>○</span> TAILSCALE</txt>"
+  echo "<tool>Tailscale desligado. Clica para ligar.</tool>"
+fi
+echo "<txtclick>/usr/local/bin/ferraz-tailscale-alternar</txtclick>"

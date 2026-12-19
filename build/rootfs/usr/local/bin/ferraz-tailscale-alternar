@@ -1,0 +1,10 @@
+#!/bin/bash
+# Liga ou desliga o Tailscale (pede a palavra-passe uma vez, via polkit) e avisa do resultado.
+if tailscale status --json 2>/dev/null | grep -q '"BackendState": *"Running"'; then
+  r="$(pkexec tailscale down 2>&1)" && notify-send -i network-vpn "Tailscale" "Desligado" || notify-send -i dialog-error "Tailscale" "${r:-Não foi possível desligar}"
+else
+  r="$(timeout 20 pkexec tailscale up 2>&1)"
+  url="$(echo "$r" | grep -o 'https://[^ ]*' | head -1)"
+  if [ -n "$url" ]; then notify-send -i network-vpn "Tailscale: falta iniciar sessão" "Abre $url"; xdg-open "$url" >/dev/null 2>&1
+  else notify-send -i network-vpn "Tailscale" "${r:-Ligado}"; fi
+fi

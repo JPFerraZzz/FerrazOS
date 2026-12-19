@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Acesso remoto: DESLIGAR
+Exec=ferraz-rustdesk desligar
+Icon=ferrazos
+Terminal=false
+Categories=Network;

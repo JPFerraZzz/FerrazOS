@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Projetos
+Comment=Hub dos meus projetos: sites, apps e ferramentas
+Exec=ferraz-projetos
+Icon=ferrazos
+Categories=X-Ferraz-projetos;

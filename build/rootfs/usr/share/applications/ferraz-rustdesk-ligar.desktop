@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Acesso remoto: LIGAR
+Exec=ferraz-rustdesk ligar
+Icon=ferrazos
+Terminal=false
+Categories=Network;

@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""Widgets do ambiente de trabalho do FerrazOS: uma janela transparente, por baixo de tudo, no lado direito.
+Mostra relógio, sistema, rede, sessão, projetos e atalhos. A página está em /usr/share/ferrazos/widgets.
+Desligar: touch ~/.config/ferrazos/sem-widgets"""
+import getpass
+import glob
+import json
+import os
+import shutil
+import socket
+import subprocess
+import threading
+import time
+
+import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+gi.require_version("WebKit2", "4.1")
+from gi.repository import Gdk, GLib, Gtk, WebKit2  # noqa: E402
+
+if os.path.exists(os.path.expanduser("~/.config/ferrazos/sem-widgets")):
+    raise SystemExit(0)
+
+PAG = "file:///usr/share/ferrazos/widgets/index.html"
+LARGURA, MARGEM = 392, 20
+ACOES = {
+    "terminal": ["xfce4-terminal"], "navegador": ["brave-browser"], "ficheiros": ["thunar"],
+    "captura": ["xfce4-screenshooter"], "projetos": ["ferraz-projetos"], "bloquear": ["ferraz-bloquear"],
+    "central": ["ferraz-central"], "instalar": ["sh", "-c", "pkexec env DISPLAY=$DISPLAY XAUTHORITY=$XAUTHORITY calamares"], "papel": ["ferraz-papel-alternar"],
+    "cofre": ["xfce4-terminal", "--hold", "-e", "bash -c 'df -h /run/live/persistence/* 2>/dev/null || df -h /'"],
+}
+
+
+def ler(caminho, padrao=""):
+    try:
+        with open(caminho) as f:
+            return f.read()
+    except OSError:
+        return padrao
+
+
+def correr(cmd, t=2):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=t).stdout
+    except Exception:
+        return ""
+
+
+class Dados:
+    def __init__(self):
+        self.cpu_ant = None
+        self.net_ant = None
+        self.lento = {"tailscale": {"on": False, "ip": "", "peers": 0}, "firewall": False, "wifi": ("", 0)}
+        self.live = "boot=live" in ler("/proc/cmdline")
+        self.user = getpass.getuser().capitalize()
+        self.host = socket.gethostname()
+        threading.Thread(target=self.ciclo_lento, daemon=True).start()
+
+    def ciclo_lento(self):
+        while True:
+            try:
+                ts = json.loads(correr(["tailscale", "status", "--json"], 3) or "{}")
+                ips = (ts.get("Self") or {}).get("TailscaleIPs") or [""]
+                peers = sum(1 for p in (ts.get("Peer") or {}).values() if p.get("Online"))
+                self.lento["tailscale"] = {"on": ts.get("BackendState") == "Running", "ip": ips[0], "peers": peers}
+            except Exception:
+                self.lento["tailscale"] = {"on": False, "ip": "", "peers": 0}
+            self.lento["firewall"] = "active" in correr(["systemctl", "is-active", "ufw"]).lower()
+            ssid, sinal = "", 0
+            for linha in correr(["nmcli", "-t", "-f", "ACTIVE,SSID,SIGNAL", "dev", "wifi"]).splitlines():
+                p = linha.split(":")
+                if p and p[0] == "yes":
+                    ssid, sinal = p[1], int(p[-1] or 0)
+                    break
+            self.lento["wifi"] = (ssid, sinal)
+            time.sleep(8)
+
+    def cpu(self):
+        v = [int(x) for x in ler("/proc/stat").splitlines()[0].split()[1:]]
+        tot, idle = sum(v), v[3] + v[4]
+        r = 0.0
+        if self.cpu_ant:
+            dt, di = tot - self.cpu_ant[0], idle - self.cpu_ant[1]
+            r = 100.0 * (dt - di) / dt if dt else 0.0
+        self.cpu_ant = (tot, idle)
+        return r
+
+    def ram(self):
+        m = {l.split(":")[0]: int(l.split()[1]) for l in ler("/proc/meminfo").splitlines() if ":" in l}
+        tot = m.get("MemTotal", 1)
+        usado = tot - m.get("MemAvailable", 0)
+        return {"pct": 100.0 * usado / tot, "usado": usado / 1048576, "total": tot / 1048576}
+
+    def disco(self, caminho="/"):
+        if caminho == "/" and self.live:   # em live "/" é um overlay em RAM (0 %): mostra o cofre ou a própria pen
+            pers = sorted(glob.glob("/run/live/persistence/*/"))
+            caminho = pers[0] if pers else ("/run/live/medium" if os.access("/run/live/medium", os.W_OK) else "/")
+        d = shutil.disk_usage(caminho)
+        return {"pct": 100.0 * d.used / d.total, "livre": d.free / 1073741824, "usado": d.used / 1073741824, "total": d.total / 1073741824}
+
+    def temp(self):
+        v = []
+        for f in glob.glob("/sys/class/thermal/thermal_zone*/temp") + glob.glob("/sys/class/hwmon/hwmon*/temp1_input"):
+            try:
+                v.append(int(ler(f)) / 1000)
+            except ValueError:
+                pass
+        return max(v) if v else None
+
+    def bateria(self):
+        for b in glob.glob("/sys/class/power_supply/BAT*"):
+            try:
+                return {"pct": int(ler(b + "/capacity")), "carregar": ler(b + "/status").strip() == "Charging"}
+            except ValueError:
+                pass
+        return None
+
+    def rede(self):
+        rota = correr(["ip", "-4", "route", "show", "default"]).split()
+        ifc = rota[rota.index("dev") + 1] if "dev" in rota else ""
+        ip = ""
+        if ifc:
+            sai = correr(["ip", "-4", "-o", "addr", "show", "dev", ifc]).split()
+            ip = sai[3].split("/")[0] if len(sai) > 3 else ""
+        rx = tx = 0.0
+        agora = time.time()
+        for l in ler("/proc/net/dev").splitlines()[2:]:
+            n, _, resto = l.partition(":")
+            if n.strip() == ifc:
+                c = resto.split()
+                rx_b, tx_b = int(c[0]), int(c[8])
+                if self.net_ant and self.net_ant[0] == ifc:
+                    dt = max(agora - self.net_ant[3], .1)
+                    rx, tx = (rx_b - self.net_ant[1]) / dt, (tx_b - self.net_ant[2]) / dt
+                self.net_ant = (ifc, rx_b, tx_b, agora)
+        wifi = ifc.startswith("w")
+        ssid, sinal = self.lento["wifi"]
+        return {"tipo": "Wi-Fi" if wifi else ("Ethernet" if ifc else ""), "nome": (ssid or ifc) if wifi else (ifc and "Cabo " + ifc),
+                "ip": ip, "sinal": sinal, "rx": max(rx, 0), "tx": max(tx, 0)}
+
+    def cofre(self):
+        if self.live:
+            pers = sorted(glob.glob("/run/live/persistence/*/"))
+            if pers:
+                d = self.disco(pers[0])
+                return {"sigla": "LIVE", "nome": "Live com cofre cifrado", "pct": d["pct"], "a": f"{d['usado']:.1f} GB usados", "b": f"{d['livre']:.1f} GB livres no cofre"}
+            return {"sigla": "AMNÉSICO", "nome": "Live amnésico: nada fica guardado", "pct": 0, "a": "ao desligar, tudo desaparece", "b": ""}
+        d = self.disco("/")
+        return {"sigla": "INSTALADO", "nome": "Sistema instalado", "pct": d["pct"], "a": f"{d['usado']:.0f} GB usados", "b": f"{d['livre']:.0f} GB livres"}
+
+    def tudo(self):
+        up = float(ler("/proc/uptime", "0 0").split()[0])
+        return {"user": self.user, "host": self.host, "cpu": self.cpu(), "ram": self.ram(), "disco": self.disco(), "temp": self.temp(),
+                "bateria": self.bateria(), "uptime": up, "rede": self.rede(), "tailscale": self.lento["tailscale"],
+                "firewall": self.lento["firewall"], "cofre": self.cofre(), "live": self.live, "instalar": "ferraz.instalar" in ler("/proc/cmdline"),
+                "modo": ler(os.path.expanduser("~/.config/ferrazos/modo"), "normal").strip() or "normal"}
+
+
+def projetos():
+    for c in (os.path.expanduser("~/.config/ferrazos/projetos.json"), "/usr/share/ferrazos/projetos.json"):
+        if os.path.exists(c):
+            with open(c, encoding="utf-8") as f:
+                return json.load(f)
+    return []
+
+
+LISTA = projetos()
+dados = Dados()
+ecra = Gdk.Screen.get_default()
+mon = ecra.get_display().get_primary_monitor() or ecra.get_display().get_monitor(0)
+geo = mon.get_workarea()  # já desconta o painel
+
+jan = Gtk.Window()
+jan.set_decorated(False)
+jan.set_type_hint(Gdk.WindowTypeHint.UTILITY)   # camada 'por baixo' das janelas, mas acima do papel de parede (DESKTOP)
+jan.set_skip_taskbar_hint(True)
+jan.set_skip_pager_hint(True)
+jan.set_accept_focus(False)
+jan.stick()
+jan.set_keep_below(True)
+jan.set_app_paintable(True)
+vis = ecra.get_rgba_visual()
+if vis:
+    jan.set_visual(vis)
+jan.set_default_size(LARGURA, geo.height - 2 * MARGEM)
+jan.move(geo.x + geo.width - LARGURA - MARGEM, geo.y + MARGEM)
+
+cm = WebKit2.UserContentManager()
+cm.register_script_message_handler("f")
+vista = WebKit2.WebView.new_with_user_content_manager(cm)
+vista.set_background_color(Gdk.RGBA(0, 0, 0, 0))
+st = vista.get_settings()
+st.set_property("allow-file-access-from-file-urls", True)
+st.set_property("hardware-acceleration-policy", WebKit2.HardwareAccelerationPolicy.NEVER)
+
+
+def ao_mensagem(_cm, res):
+    try:
+        m = json.loads(res.get_js_value().to_string())
+    except Exception:
+        return
+    a = m.get("a")
+    if a == "url":
+        p = LISTA[m.get("i", -1)] if 0 <= m.get("i", -1) < len(LISTA) else None
+        alvo = p and (p.get("url") or p.get("repo"))
+        if alvo and alvo.startswith("https://"):
+            subprocess.Popen(["brave-browser", alvo], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    elif a == "tailscale":
+        def alterna():
+            on = dados.lento["tailscale"]["on"]
+            subprocess.run(["pkexec", "tailscale", "down" if on else "up"], capture_output=True)
+        threading.Thread(target=alterna, daemon=True).start()
+    elif a in ACOES:
+        subprocess.Popen(ACOES[a], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+cm.connect("script-message-received::f", ao_mensagem)
+
+
+def empurrar():
+    try:
+        vista.run_javascript(f"window.F && F.dados({json.dumps(dados.tudo())})", None, None, None)
+    except Exception:
+        pass
+    return True
+
+
+def carregado(_v, ev):
+    if ev == WebKit2.LoadEvent.FINISHED:
+        vista.run_javascript(f"F.projetos({json.dumps(LISTA)})", None, None, None)
+        empurrar()
+        GLib.timeout_add(1000, empurrar)
+
+
+vista.connect("load-changed", carregado)
+vista.load_uri(PAG)
+jan.add(vista)
+jan.connect("destroy", Gtk.main_quit)
+jan.show_all()
+Gtk.main()

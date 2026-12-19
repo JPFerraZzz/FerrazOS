@@ -1,0 +1,25 @@
+#!/bin/bash
+# Perfis de uso: foco | hacking | poupanca | normal
+modo="${1:-normal}"
+mkdir -p "$HOME/.config/ferrazos"; echo "$modo" > "$HOME/.config/ferrazos/modo"
+nota() { notify-send -i ferrazos "Modo $modo" "$1"; }
+case "$modo" in
+  foco)
+    powerprofilesctl set performance 2>/dev/null
+    xfconf-query -c xfce4-notifyd -p /do-not-disturb -n -t bool -s true 2>/dev/null
+    nota "Notificações silenciadas, desempenho máximo." ;;
+  hacking)
+    powerprofilesctl set performance 2>/dev/null
+    xfconf-query -c xfce4-notifyd -p /do-not-disturb -n -t bool -s true 2>/dev/null
+    nmcli connection modify "$(nmcli -t -f NAME connection show --active | head -1)" 802-11-wireless.cloned-mac-address random 2>/dev/null
+    nota "MAC aleatório no Wi-Fi (religa a rede para aplicar), sem notificações."
+    ( xfce4-terminal --title="Hacking" & ) ; ( command -v wireshark >/dev/null && sleep 1 && wireshark & ) ;;
+  poupanca)
+    powerprofilesctl set power-saver 2>/dev/null
+    xfconf-query -c xfce4-notifyd -p /do-not-disturb -n -t bool -s false 2>/dev/null
+    nota "Bateria em primeiro lugar." ;;
+  *)
+    powerprofilesctl set balanced 2>/dev/null
+    xfconf-query -c xfce4-notifyd -p /do-not-disturb -n -t bool -s false 2>/dev/null
+    nota "Perfil equilibrado." ;;
+esac

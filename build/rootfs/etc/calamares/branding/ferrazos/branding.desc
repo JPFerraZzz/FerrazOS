@@ -1,0 +1,25 @@
+---
+componentName: ferrazos
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 900px,620px
+strings:
+  productName: "FerrazOS"
+  shortProductName: "FerrazOS"
+  version: "1.0"
+  shortVersion: "1.0"
+  versionedName: "FerrazOS 1.0"
+  shortVersionedName: "FerrazOS 1.0"
+  bootloaderEntryName: "FerrazOS"
+images:
+  productLogo: "logo.png"
+  productIcon: "logo.png"
+  productWelcome: "bemvindo.png"
+slideshow: "show.qml"
+slideshowAPI: 2
+style:
+  SidebarBackground: "#040a24"
+  SidebarText: "#bee6ff"
+  SidebarTextCurrent: "#ffffff"
+  SidebarBackgroundCurrent: "#ff6a1f"

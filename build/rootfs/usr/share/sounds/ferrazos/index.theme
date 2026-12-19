@@ -1,0 +1,8 @@
+[Sound Theme]
+Name=FerrazOS
+Comment=Sons do FerrazOS
+Inherits=freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

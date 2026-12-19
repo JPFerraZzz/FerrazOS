@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Protetor de ecrã FerrazOS
+Exec=ferraz-protetor
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
+NoDisplay=true

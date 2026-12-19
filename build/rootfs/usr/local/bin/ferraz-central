@@ -1,0 +1,32 @@
+#!/bin/bash
+# Central de comandos do FerrazOS (Super+Espaço): ações rápidas num só sítio.
+cmd() { rofi -dmenu -i -p "$1" -theme /usr/share/ferrazos/rofi.rasi; }
+escolha="$(printf '%s\n' \
+ "Projetos — hub de projetos" \
+ "Modo Foco — silencia notificações e liga desempenho" \
+ "Modo Hacking — MAC aleatório, terminal e ferramentas" \
+ "Modo Poupança — bateria e silêncio" \
+ "Tailscale — ligar / desligar" \
+ "Wi-Fi — mudar de rede" \
+ "Diagnóstico — estado do sistema" \
+ "Captura de ecrã" \
+ "Bloquear ecrã" \
+ "Cofre — ver espaço usado" \
+ "Instalar Cursor" \
+ $(grep -qw ferraz.instalar /proc/cmdline && echo "Instalar o FerrazOS no disco") \
+ "Terminal" | grep . | cmd "FerrazOS")"
+case "$escolha" in
+  Projetos*) exec ferraz-projetos ;;
+  "Modo Foco"*) exec ferraz-modo foco ;;
+  "Modo Hacking"*) exec ferraz-modo hacking ;;
+  "Modo Poupança"*) exec ferraz-modo poupanca ;;
+  Tailscale*) if tailscale status >/dev/null 2>&1; then pkexec tailscale down && notify-send "Tailscale" "Desligado"; else pkexec tailscale up && notify-send "Tailscale" "Ligado"; fi ;;
+  Wi-Fi*) exec nm-connection-editor ;;
+  Diagnóstico*) exec xfce4-terminal --hold -e ferraz-diagnostico ;;
+  Captura*) exec xfce4-screenshooter ;;
+  Bloquear*) exec xflock4 ;;
+  Cofre*) exec xfce4-terminal --hold -e "bash -c 'df -h /run/live/persistence/* 2>/dev/null || df -h /'" ;;
+  Instalar\ Cursor*) exec xfce4-terminal --hold -e ferraz-instalar-cursor ;;
+  Instalar\ o\ Ferraz*) exec sh -c "pkexec env DISPLAY=\$DISPLAY XAUTHORITY=\$XAUTHORITY calamares" ;;
+  Terminal*) exec xfce4-terminal ;;
+esac

@@ -1,0 +1,2 @@
+# Mata o processo mais pesado antes de o sistema congelar por falta de memória.
+EARLYOOM_ARGS="-r 3600 -m 4 -s 8 --prefer '(^|/)(brave|chrome|webkit)' --avoid '(^|/)(Xorg|xfwm4|lightdm|systemd|sshd|tailscaled)$'"

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=FerrazOS
+Comment=Cenas do FerrazOS
+Exec=/usr/libexec/xscreensaver/ferraz-cena
+TryExec=/usr/libexec/xscreensaver/ferraz-cena
+StartupNotify=false
+Terminal=false
+Categories=Screensaver;
+OnlyShowIn=XFCE;

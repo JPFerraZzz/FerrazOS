@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-panel" version="1.0">
+  <property name="configver" type="int" value="2"/>
+  <property name="panels" type="array">
+    <value type="int" value="1"/>
+    <value type="int" value="2"/>
+    <!-- Painel de cima: sistema (menu, desligar, Tailscale | data | CPU, memória, temperatura, lixo, bandeja) -->
+    <property name="panel-1" type="empty">
+      <property name="position" type="string" value="p=6;x=0;y=0"/>
+      <property name="length" type="double" value="100"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="size" type="uint" value="38"/>
+      <property name="icon-size" type="uint" value="22"/>
+      <property name="nrows" type="uint" value="1"/>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="1"/><value type="int" value="30"/><value type="int" value="31"/><value type="int" value="7"/>
+        <value type="int" value="32"/><value type="int" value="8"/><value type="int" value="33"/>
+        <value type="int" value="34"/><value type="int" value="35"/><value type="int" value="36"/><value type="int" value="12"/>
+        <value type="int" value="37"/><value type="int" value="4"/><value type="int" value="5"/><value type="int" value="6"/>
+      </property>
+    </property>
+    <!-- Painel de baixo: aplicações fixas e janelas abertas -->
+    <property name="panel-2" type="empty">
+      <property name="position" type="string" value="p=8;x=0;y=0"/>
+      <property name="length" type="double" value="100"/>
+      <property name="position-locked" type="bool" value="true"/>
+      <property name="size" type="uint" value="42"/>
+      <property name="icon-size" type="uint" value="24"/>
+      <property name="nrows" type="uint" value="1"/>
+      <property name="plugin-ids" type="array">
+        <value type="int" value="10"/><value type="int" value="38"/><value type="int" value="39"/><value type="int" value="40"/><value type="int" value="13"/><value type="int" value="2"/>
+      </property>
+    </property>
+  </property>
+  <property name="plugins" type="empty">
+    <property name="plugin-1" type="string" value="whiskermenu"/>
+    <property name="plugin-30" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="1600000010.desktop"/></property>
+    </property>
+    <property name="plugin-31" type="string" value="genmon">
+      <property name="command" type="string" value="/usr/local/bin/ferraz-tailscale"/>
+      <property name="use-label" type="bool" value="false"/>
+      <property name="update-period" type="uint" value="5000"/>
+    </property>
+    <property name="plugin-7" type="string" value="notification-plugin"/>
+    <property name="plugin-32" type="string" value="separator">
+      <property name="expand" type="bool" value="true"/>
+      <property name="style" type="uint" value="0"/>
+    </property>
+    <property name="plugin-8" type="string" value="clock">
+      <property name="digital-layout" type="uint" value="2"/>
+      <property name="digital-date-format" type="string" value="%a %d %b"/>
+      <property name="digital-time-format" type="string" value="%H:%M"/>
+    </property>
+    <property name="plugin-33" type="string" value="separator">
+      <property name="expand" type="bool" value="true"/>
+      <property name="style" type="uint" value="0"/>
+    </property>
+    <property name="plugin-34" type="string" value="cpugraph">
+      <property name="mode" type="uint" value="2"/>
+      <property name="size" type="uint" value="40"/>
+      <property name="color-mode" type="uint" value="0"/>
+      <property name="frame" type="bool" value="false"/>
+      <property name="background" type="string" value="#040a24"/>
+      <property name="foreground1" type="string" value="#2878eb"/>
+      <property name="foreground2" type="string" value="#ff6a1f"/>
+      <property name="foreground3" type="string" value="#bee6ff"/>
+    </property>
+    <property name="plugin-35" type="string" value="systemload">
+      <property name="cpu" type="empty"><property name="enabled" type="bool" value="false"/></property>
+      <property name="memory" type="empty"><property name="enabled" type="bool" value="true"/></property>
+      <property name="swap" type="empty"><property name="enabled" type="bool" value="false"/></property>
+      <property name="uptime" type="empty"><property name="enabled" type="bool" value="false"/></property>
+      <property name="network" type="empty"><property name="enabled" type="bool" value="false"/></property>
+    </property>
+    <property name="plugin-36" type="string" value="genmon">
+      <property name="command" type="string" value="/usr/local/bin/ferraz-temperatura"/>
+      <property name="use-label" type="bool" value="false"/>
+      <property name="update-period" type="uint" value="4000"/>
+    </property>
+    <property name="plugin-12" type="string" value="genmon">
+      <property name="command" type="string" value="/usr/local/bin/ferraz-estado"/>
+      <property name="use-label" type="bool" value="false"/>
+      <property name="update-period" type="uint" value="6000"/>
+    </property>
+    <property name="plugin-37" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="1600000011.desktop"/></property>
+    </property>
+    <property name="plugin-4" type="string" value="systray"/>
+    <property name="plugin-5" type="string" value="pulseaudio">
+      <property name="enable-keyboard-shortcuts" type="bool" value="true"/>
+    </property>
+    <property name="plugin-6" type="string" value="power-manager-plugin"/>
+    <property name="plugin-10" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="1600000001.desktop"/></property>
+    </property>
+    <property name="plugin-38" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="1600000002.desktop"/></property>
+    </property>
+    <property name="plugin-39" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="1600000003.desktop"/></property>
+    </property>
+    <property name="plugin-40" type="string" value="launcher">
+      <property name="items" type="array"><value type="string" value="1600000004.desktop"/></property>
+    </property>
+    <property name="plugin-13" type="string" value="separator"><property name="style" type="uint" value="1"/></property>
+    <property name="plugin-2" type="string" value="tasklist">
+      <property name="expand" type="bool" value="true"/>
+      <property name="show-labels" type="bool" value="true"/>
+      <property name="grouping" type="uint" value="1"/>
+      <property name="flat-buttons" type="bool" value="true"/>
+      <property name="window-scrolling" type="bool" value="false"/>
+    </property>
+  </property>
+</channel>

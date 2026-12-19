@@ -1,0 +1,14 @@
+* { bg: #040a24f5; fundo2: #0d1f5c; tinta: #ffffff; mudo: #8fa6d8; gelo: #bee6ff; azul: #2878eb; laranja: #ff6a1f;
+    background-color: transparent; text-color: @tinta; font: "Syne 12"; }
+window { width: 640px; background-color: @bg; border: 2px; border-color: @laranja; border-radius: 0; padding: 8px; }
+mainbox { spacing: 8px; }
+inputbar { background-color: @fundo2; border-radius: 0; padding: 12px 14px; spacing: 10px; children: [prompt, entry, num-filtered-rows, textbox-num-sep, num-rows]; }
+prompt { text-color: @laranja; font: "Syne ExtraBold 12"; }
+entry { placeholder: "ESCREVE PARA FILTRAR"; placeholder-color: @mudo; }
+num-filtered-rows, textbox-num-sep, num-rows { text-color: @mudo; expand: false; }
+textbox-num-sep { str: "/"; }
+listview { lines: 11; scrollbar: false; spacing: 3px; fixed-height: true; }
+element { padding: 10px 14px; border-radius: 0; }
+element normal.normal, element alternate.normal { background-color: transparent; text-color: @tinta; }
+element selected.normal { background-color: @laranja; text-color: #ffffff; }
+element-text { background-color: transparent; text-color: inherit; }

@@ -1,0 +1,3 @@
+openssh-client remmina remmina-plugin-rdp remmina-plugin-vnc remmina-plugin-secret
+wireguard-tools network-manager-openvpn-gnome
+mtr-tiny traceroute bind9-dnsutils whois iperf3 ethtool socat netcat-openbsd tcpdump wireshark

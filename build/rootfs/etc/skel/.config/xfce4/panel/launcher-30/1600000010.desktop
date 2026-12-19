@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Desligar
+Comment=Desligar, reiniciar ou terminar sessão
+Exec=xfce4-session-logout
+Icon=system-shutdown
+Terminal=false
+StartupNotify=false

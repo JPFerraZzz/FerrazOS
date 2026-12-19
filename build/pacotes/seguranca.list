@@ -1,0 +1,19 @@
+# As ferramentas mais usadas do Parrot OS. Só usar em sistemas com autorização.
+nmap arp-scan netdiscover masscan
+aircrack-ng reaver macchanger
+sqlmap nikto gobuster ffuf dirb whatweb dnsrecon mitmproxy ettercap-graphical
+hydra medusa john hashcat crunch
+binwalk libimage-exiftool-perl steghide foremost testdisk sleuthkit
+tor proxychains4 smbclient
+# Wi-Fi
+wifite hcxtools hcxdumptool mdk4 pixiewps bully cowpatty wavemon
+# Hardware, rádio e bancada
+minicom picocom cutecom gtkterm openocd flashrom avrdude esptool i2c-tools spi-tools sigrok-cli pulseview rtl-sdr gqrx-sdr ubertooth bluez-tools gdb-multiarch can-utils stlink-tools dfu-util gcc-avr avr-libc usbutils
+# Engenharia inversa e exploits
+radare2 gdb nasm strace ltrace python3-pwntools checksec
+# OSINT e web
+recon-ng dmitry sublist3r sherlock wfuzz wapiti sslscan testssl.sh
+# Palavras-passe, pós-exploração, túneis
+cewl hashid python3-impacket sshuttle
+# Forense e auditoria
+gddrescue chkrootkit rkhunter lynis

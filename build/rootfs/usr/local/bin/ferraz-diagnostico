@@ -1,0 +1,13 @@
+#!/bin/bash
+# Relatório rápido de saúde do sistema.
+c() { printf '\033[1;36m%s\033[0m\n' "$1"; }
+c "FerrazOS — diagnóstico"; fastfetch --logo none 2>/dev/null | head -14
+c "Modo";        grep -qw boot=live /proc/cmdline && echo "Live ($(ls -d /run/live/persistence/*/ >/dev/null 2>&1 && echo com cofre || echo amnésico))" || echo "Instalado"
+c "Memória e zram"; free -h | head -2; zramctl 2>/dev/null
+c "Disco";       df -h / | tail -1
+c "Temperatura"; sensors 2>/dev/null | grep -E "Package|Core 0|temp1" | head -3
+c "Bateria";     upower -i "$(upower -e | grep BAT | head -1)" 2>/dev/null | grep -E "state|percentage|energy-rate|time to"
+c "Rede";        nmcli -t -f DEVICE,TYPE,STATE,CONNECTION device | head -4; tailscale status 2>/dev/null | head -3
+c "Segurança";   echo "Firewall: $(systemctl is-active ufw)"; echo "AppArmor: $(systemctl is-active apparmor)"; echo "Secure Boot: $(mokutil --sb-state 2>/dev/null)"
+c "Serviços lentos no arranque"; systemd-analyze blame 2>/dev/null | head -5
+c "Falhas";      systemctl --failed --no-legend | head -5

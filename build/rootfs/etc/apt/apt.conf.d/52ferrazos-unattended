@@ -1,0 +1,12 @@
+// O ID do sistema é "ferrazos", por isso as origens do Ubuntu têm de ser explícitas.
+#clear Unattended-Upgrade::Allowed-Origins;
+Unattended-Upgrade::Allowed-Origins {
+  "Ubuntu:resolute";
+  "Ubuntu:resolute-security";
+};
+Unattended-Upgrade::Origins-Pattern {
+  "site=brave-browser-apt-release.s3.brave.com";
+  "site=pkgs.tailscale.com";
+  "site=download.vscodium.com";
+};
+Unattended-Upgrade::Remove-Unused-Dependencies "true";

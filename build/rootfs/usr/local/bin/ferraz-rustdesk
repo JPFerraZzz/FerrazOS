@@ -1,0 +1,13 @@
+#!/bin/bash
+# Liga/desliga o acesso remoto (RustDesk, só pela rede Tailscale).
+case "$1" in
+  ligar)
+    if ! tailscale ip -4 >/dev/null 2>&1; then
+      zenity --error --text="Liga primeiro o Tailscale (sudo tailscale up)."; exit 1
+    fi
+    pkexec systemctl start rustdesk &&
+    zenity --info --width=420 --text="Acesso remoto LIGADO até reiniciares.\n\nNo outro PC, liga por IP: <b>$(tailscale ip -4 | head -1)</b>\nDefine uma palavra-passe permanente forte no RustDesk (Definições → Segurança)." ;;
+  desligar)
+    pkexec systemctl stop rustdesk && zenity --info --text="Acesso remoto DESLIGADO." ;;
+  *) systemctl is-active rustdesk ;;
+esac

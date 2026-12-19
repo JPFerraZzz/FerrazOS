@@ -1,0 +1,18 @@
+# XFCE, instalado sem "recommends" para ficar leve
+xserver-xorg xserver-xorg-video-all xserver-xorg-input-libinput x11-xserver-utils xinit dbus-x11
+lightdm lightdm-gtk-greeter
+xfce4 xfce4-session xfwm4 xfce4-panel xfdesktop4 xfce4-settings thunar thunar-volman thunar-archive-plugin
+xfce4-terminal xfce4-whiskermenu-plugin xfce4-pulseaudio-plugin xfce4-power-manager xfce4-power-manager-plugins
+xfce4-notifyd xfce4-screensaver xfce4-screenshooter xfce4-taskmanager
+mousepad ristretto atril xarchiver tumbler gvfs gvfs-backends gvfs-fuse xdg-user-dirs xdg-user-dirs-gtk xdg-utils
+network-manager-gnome blueman pipewire-audio pavucontrol libspa-0.2-bluetooth
+policykit-1-gnome polkitd pkexec gnome-keyring libpam-gnome-keyring
+arc-theme papirus-icon-theme fonts-noto-core fonts-noto-color-emoji fonts-dejavu fonts-liberation
+librsvg2-common brightnessctl gnome-disk-utility gparted
+plymouth plymouth-themes plymouth-label
+cups system-config-printer
+calamares libglib2.0-bin qttranslations5-l10n
+qml6-module-qtquick qml6-module-qtquick-controls qml6-module-qtquick-layouts qml6-module-qtquick-window
+xfce4-screensaver gir1.2-webkit2-4.1 x11-utils pulseaudio-utils
+xfce4-systemload-plugin xfce4-cpugraph-plugin xfce4-genmon-plugin xfce4-places-plugin
+systemd-zram-generator earlyoom rofi libnotify-bin lm-sensors xfce4-notifyd

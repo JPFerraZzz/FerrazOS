@@ -1,0 +1,5 @@
+#!/bin/bash
+# Liga/desliga o papel de parede vivo (desligado por defeito: gasta CPU e RAM).
+f="$HOME/.config/ferrazos/papel-vivo"; mkdir -p "$(dirname "$f")"
+if [ -e "$f" ]; then rm -f "$f"; pkill -u "$(id -u)" -f '/usr/local/bin/ferraz-papel$'; notify-send -i ferrazos "Papel de parede vivo" "Desligado (poupa CPU e bateria)"
+else touch "$f"; (ferraz-papel &); notify-send -i ferrazos "Papel de parede vivo" "Ligado"; fi

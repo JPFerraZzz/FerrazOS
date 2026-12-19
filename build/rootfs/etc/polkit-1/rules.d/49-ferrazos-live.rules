@@ -1,0 +1,7 @@
+// Só no modo live: o utilizador "ferraz" abre o instalador sem palavra-passe.
+// O pos-instalacao.sh apaga este ficheiro (e o utilizador) no sistema instalado.
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.policykit.exec" && subject.user == "ferraz") {
+        return polkit.Result.YES;
+    }
+});

@@ -1,0 +1,2 @@
+git build-essential python3-venv python3-pip nodejs npm docker.io docker-compose-v2 docker-buildx jq
+fpc lazarus golang-go neovim tmux

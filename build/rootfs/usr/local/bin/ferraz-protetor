@@ -1,0 +1,19 @@
+#!/bin/bash
+# Ausência de 30 s => bloqueia o ecrã; o fundo do bloqueio são as cenas do FerrazOS (ferraz-cena) e o
+# ecrã de utilizador aparece por cima quando mexes no rato ou no teclado. Win+L faz o mesmo de imediato.
+ESPERA=${FERRAZ_PROTETOR_SEGUNDOS:-30}
+[ -f "$HOME/.config/ferrazos/sem-protetor" ] && exit 0
+ecra_cheio() {
+  local w; w=$(xprop -root _NET_ACTIVE_WINDOW 2>/dev/null | awk '{print $NF}')
+  [ -n "$w" ] && [ "$w" != 0x0 ] && xprop -id "$w" _NET_WM_STATE 2>/dev/null | grep -q FULLSCREEN
+}
+ativo=0
+while sleep 3; do
+  idle=$(( $(xprintidle 2>/dev/null || echo 0) / 1000 ))
+  if [ "$idle" -lt 5 ]; then ativo=0; continue; fi
+  [ "$ativo" = 1 ] && continue
+  [ "$idle" -ge "$ESPERA" ] || continue
+  pgrep -x calamares >/dev/null && continue        # nunca a meio de uma instalação
+  ecra_cheio && continue                            # vídeo, apresentação
+  xfce4-screensaver-command --lock >/dev/null 2>&1 && { ativo=1; paplay /usr/share/sounds/ferrazos/stereo/screen-lock.wav 2>/dev/null & }
+done

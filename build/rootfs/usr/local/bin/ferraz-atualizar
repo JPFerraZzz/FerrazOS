@@ -1,0 +1,8 @@
+#!/bin/bash
+echo '⚡ Zeus empunha o raio: a atualizar o Olimpo...'
+sudo apt-get update && sudo apt-get full-upgrade && sudo fwupdmgr refresh --force; fwupdmgr get-updates
+if grep -qw boot=live /proc/cmdline; then
+  echo; echo "Atenção: no modo live o kernel vem do ISO. Para o atualizar, reconstrói o ISO e regrava a pen."
+fi
+echo "☠ Hades guarda o Submundo: usa 'hades' no terminal para limpar pacotes órfãos."
+read -rp "Enter para fechar"

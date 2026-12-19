@@ -1,0 +1,45 @@
+/* FerrazOS "metal líquido": base Arc-Dark, azul-noite, cobalto, gelo e laranja. Sem brilhos de vidro, sem gradientes. */
+@import url("gtk-arc.css");
+
+@define-color ferraz_gelo #bee6ff;
+@define-color ferraz_cobalto #2878eb;
+@define-color ferraz_laranja #ff6a1f;
+@define-color selected_bg_color #2878eb;
+@define-color theme_selected_bg_color #2878eb;
+@define-color selected_fg_color #ffffff;
+@define-color theme_selected_fg_color #ffffff;
+@define-color theme_bg_color #07102e;
+@define-color bg_color #07102e;
+
+*:selected, .view:selected, row:selected, menuitem:hover, .menu menuitem:hover,
+treeview.view:selected, iconview:selected, entry selection, textview text selection {
+  background-color: #2878eb; color: #ffffff; }
+
+/* botões chapados, cantos retos, contorno fino; o laranja só marca o foco e a ação principal */
+button {
+  border-radius: 0; border: 1px solid rgba(190,230,255,0.28);
+  background-image: none; background-color: rgba(255,255,255,0.06); box-shadow: none; text-shadow: none; }
+button:hover { border-color: #ff6a1f; background-color: rgba(255,106,31,0.12); background-image: none; }
+button:checked, button:active { background-image: none; background-color: rgba(40,120,235,0.45); }
+button.suggested-action, .suggested-action {
+  color: #ffffff; border-color: #ff6a1f; background-image: none; background-color: #ff6a1f; text-shadow: none; box-shadow: none; font-weight: 700; }
+button.suggested-action:hover { background-color: #ff8244; border-color: #ff8244; background-image: none; }
+entry { border-radius: 0; border: 1px solid rgba(190,230,255,0.28); background-color: #040a24; color: #ffffff; }
+entry:focus { border-color: #ff6a1f; box-shadow: none; }
+progressbar progress, scale highlight, scale trough highlight { background-image: none; background-color: #ff6a1f; border-radius: 0; }
+switch:checked { background-image: none; background-color: #ff6a1f; }
+notebook tab:checked { box-shadow: inset 0 -2px #ff6a1f; }
+title, headerbar .title { font-family: "Syne"; font-weight: 800; letter-spacing: 2px; }
+
+.csd decoration, decoration { border-radius: 0; }
+menu, .menu, .popup, popover.background { border-radius: 0; border: 1px solid rgba(190,230,255,0.4); background-color: rgba(4,10,36,0.97); }
+
+/* painel: azul-noite chapado com uma linha laranja por baixo */
+.xfce4-panel.background { background-image: none; background-color: rgba(4,10,36,0.94); border-bottom: 2px solid #ff6a1f; color: #ffffff; }
+.xfce4-panel button { border-color: transparent; background-image: none; background-color: transparent; box-shadow: none; border-radius: 0; }
+.xfce4-panel button:hover { background-color: rgba(190,230,255,0.14); }
+.xfce4-panel button:checked { background-color: rgba(40,120,235,0.4); box-shadow: inset 0 -2px #ff6a1f; }
+
+window.background, dialog, .background { background-color: #07102e; color: #ffffff; }
+infobar, infobar.info, infobar.question, .info { background-color: #0d1f5c; color: #ffffff; border: 1px solid #ff6a1f; border-radius: 0; text-shadow: none; }
+infobar label, .info label { color: #ffffff; }

@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Cena do protetor/bloqueio do FerrazOS. O xfce4-screensaver dá-nos uma janela (XSCREENSAVER_WINDOW) e
+desenha o ecrã de utilizador por cima quando algo se mexe. Aqui só desenhamos as cenas (HTML/Canvas).
+
+Dois sensores alimentam a página:
+  - bateria: com pouca bateria (a descarregar, <= 30 %) só aparece a cena Líquido, a menos imagens por segundo;
+  - som: o monitor da saída de áudio por omissão (parec) vai para a cena Som, quando toca música ou vídeo.
+O áudio só é lido enquanto esta janela existe e nunca é gravado nem enviado para fora."""
+import base64
+import faulthandler
+import glob
+import os
+import sys
+import subprocess
+import threading
+import time
+
+import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+gi.require_version("GdkX11", "3.0")
+gi.require_version("WebKit2", "4.1")
+from gi.repository import Gdk, GdkX11, GLib, Gtk, WebKit2  # noqa: E402
+
+LIMITE_BATERIA = 30
+
+# registo de diagnóstico (o xfce4-screensaver não mostra erros): ~/.cache/ferraz-cena.log
+try:
+    os.makedirs(os.path.expanduser("~/.cache"), exist_ok=True)
+    _log = open(os.path.expanduser("~/.cache/ferraz-cena.log"), "a", buffering=1)
+    sys.stderr = _log
+    faulthandler.enable(_log)
+    print("--- ferraz-cena arrancou; XSCREENSAVER_WINDOW=%s DISPLAY=%s" % (os.environ.get("XSCREENSAVER_WINDOW"), os.environ.get("DISPLAY")), file=_log)
+except OSError:
+    pass
+
+
+def bateria_baixa():
+    for b in glob.glob("/sys/class/power_supply/BAT*"):
+        try:
+            estado = open(b + "/status").read().strip()
+            capacidade = int(open(b + "/capacity").read())
+        except (OSError, ValueError):
+            continue
+        if estado == "Discharging" and capacidade <= LIMITE_BATERIA:
+            return True
+    return False
+
+
+BAT = bateria_baixa()
+PAG = os.environ.get("FERRAZ_CENA", "file:///usr/share/ferrazos/protetor/index.html") + ("?bat=1" if BAT else "")
+wid = os.environ.get("XSCREENSAVER_WINDOW")
+
+jan = Gtk.Window()
+jan.set_decorated(False)
+vista = WebKit2.WebView()
+vista.get_settings().set_property("allow-file-access-from-file-urls", True)
+vista.get_settings().set_property("hardware-acceleration-policy", WebKit2.HardwareAccelerationPolicy.NEVER)
+vista.set_background_color(Gdk.RGBA(0.01, 0.03, 0.04, 1))
+vista.load_uri(PAG)
+jan.add(vista)
+jan.connect("destroy", Gtk.main_quit)
+carregada = [False]
+vista.connect("load-changed", lambda v, ev: carregada.__setitem__(0, ev == WebKit2.LoadEvent.FINISHED))
+
+
+def js(codigo):
+    if carregada[0]:
+        vista.run_javascript(codigo, None, None, None)
+    return False
+
+
+class Som:
+    """Lê o monitor da saída de áudio (16 kHz, mono) e manda blocos de 1024 amostras para a página."""
+
+    def __init__(self):
+        self.proc = None
+        self.sink = None
+        self.vivo = True
+
+    @staticmethod
+    def sink_atual():
+        try:
+            r = subprocess.run(["pactl", "get-default-sink"], capture_output=True, text=True, timeout=3)
+            return r.stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            return ""
+
+    def iniciar(self):
+        threading.Thread(target=self._corre, daemon=True).start()
+        GLib.timeout_add_seconds(10, self._vigia)
+
+    def _vigia(self):  # mudou a saída (auscultadores, bluetooth)? recomeça no novo monitor
+        if self.proc and self.sink and self.sink_atual() not in ("", self.sink):
+            self.proc.terminate()
+        return self.vivo
+
+    def _corre(self):
+        while self.vivo:
+            self.sink = self.sink_atual()
+            if self.sink:
+                try:
+                    self.proc = subprocess.Popen(
+                        ["parec", "-d", self.sink + ".monitor", "--format=s16le", "--rate=16000", "--channels=1", "--latency-msec=50"],
+                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+                    while self.vivo and self.proc.poll() is None:
+                        dados = self.proc.stdout.read(2048)
+                        if len(dados) < 2048:
+                            break
+                        GLib.idle_add(js, "setAudio('%s')" % base64.b64encode(dados).decode())
+                except OSError:
+                    self.vivo = False  # sem parec (pulseaudio-utils): a cena Som nunca aparece
+                    return
+            time.sleep(3)
+
+    def parar(self):
+        self.vivo = False
+        if self.proc:
+            self.proc.terminate()
+
+
+som = Som()
+if not BAT:  # com pouca bateria nem se ouve o áudio: poupa-se tudo
+    som.iniciar()
+
+
+def vigia_bateria():
+    js("setBateria(%s)" % ("true" if bateria_baixa() else "false"))
+    return True
+
+
+GLib.timeout_add_seconds(20, vigia_bateria)
+
+if wid:  # dentro do bloqueio: filha da janela que o xfce4-screensaver nos deu
+    ecra = Gdk.Display.get_default()
+    pai = GdkX11.X11Window.foreign_new_for_display(ecra, int(wid, 0))
+    jan.realize()
+    jan.get_window().reparent(pai, 0, 0)
+    jan.resize(pai.get_width(), pai.get_height())
+    jan.show_all()
+else:  # fora do bloqueio (teste): ecrã inteiro
+    jan.fullscreen()
+    jan.show_all()
+Gtk.main()
+som.parar()

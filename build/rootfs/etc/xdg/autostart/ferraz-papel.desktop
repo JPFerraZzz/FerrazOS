@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Papel de parede vivo
+Exec=ferraz-papel
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-Delay=2
+NoDisplay=true

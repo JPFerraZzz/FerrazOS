@@ -1,0 +1,73 @@
+# FerrazOS - tema do GRUB (metal líquido)
+desktop-image: "fundo.png"
+desktop-color: "#040a24"
+title-text: ""
+terminal-font: "Unifont Regular 16"
+terminal-left: "7%"
+terminal-top: "12%"
+terminal-width: "86%"
+terminal-height: "76%"
+
++ label {
+  left = 7%
+  top = 17%
+  width = 50%
+  height = 24
+  text = "Arranque"
+  font = "Unifont Regular 16"
+  color = "#ffffff"
+  align = "left"
+}
+
++ label {
+  left = 7%
+  top = 24%
+  width = 50%
+  height = 28
+  text = "Escolhe como queres iniciar o FerrazOS"
+  font = "Unifont Regular 16"
+  color = "#8fa6d8"
+  align = "left"
+}
+
++ boot_menu {
+  left = 7%
+  top = 31%
+  width = 45%
+  height = 44%
+  item_font = "Unifont Regular 16"
+  selected_item_font = "Unifont Regular 16"
+  item_color = "#d8e6ff"
+  selected_item_color = "#ffffff"
+  icon_width = 0
+  icon_height = 0
+  item_height = 40
+  item_padding = 16
+  item_icon_space = 0
+  item_spacing = 10
+  selected_item_pixmap_style = "select_*.png"
+  scrollbar = false
+}
+
++ label {
+  id = "__timeout__"
+  left = 7%
+  top = 80%
+  width = 50%
+  height = 28
+  text = "Arranca sozinho em %d s"
+  font = "Unifont Regular 16"
+  color = "#ff6a1f"
+  align = "left"
+}
+
++ label {
+  left = 7%
+  top = 90%
+  width = 70%
+  height = 24
+  text = "Setas: escolher     Enter: arrancar     e: editar     c: linha de comandos"
+  font = "Unifont Regular 16"
+  color = "#8fa6d8"
+  align = "left"
+}

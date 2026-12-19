@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="pt">
+<meta charset="utf-8">
+<title>FerrazOS</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #040a24; overflow: hidden; cursor: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+  #relogio { position: fixed; left: 4vw; bottom: 5vh; color: #fff; font-family: 'Syne', 'Hanken Grotesk', sans-serif; transition: transform 3s ease; }
+  #hora { display: block; width: 24vw; height: auto; overflow: visible; }
+  #hora text { font: 800 140px 'Syne', 'Hanken Grotesk', sans-serif; letter-spacing: -2px; }
+  #hora .tr { fill: none; stroke: #8fd0ff; stroke-width: 2.4; stroke-dasharray: 7 6; }
+  #hora .fl { fill: #fff; }
+  #hora .tr .dp { fill: none; stroke: #ff6a1f; }
+  #hora .fl .dp { fill: #ff6a1f; stroke: none; }
+  #data { font-weight: 700; font-size: 1.05vw; letter-spacing: .3em; text-transform: uppercase; margin-top: 1vh; }
+  #cena { position: fixed; right: 4vw; bottom: 5.4vh; color: #fff; font: 700 1.05vw 'Syne', 'Hanken Grotesk', sans-serif; letter-spacing: .3em; text-transform: uppercase; }
+  #marca { position: fixed; left: 4vw; top: 5vh; color: #fff; font: 400 1.5vw 'Syne Medio', 'Syne', sans-serif; letter-spacing: .34em; text-transform: uppercase; }
+  #marca b { font: 800 1.5vw 'Syne', sans-serif; color: #ff6a1f; letter-spacing: .34em; }
+</style>
+<canvas id="c"></canvas>
+<div id="marca">Ferraz <b>OS</b></div>
+<div id="relogio"><svg id="hora" viewBox="0 0 372 150"><text class="tr" id="hT" x="12" y="130"></text><text class="fl" id="hF" x="4" y="122"></text></svg><div id="data"></div></div>
+<div id="cena"></div>
+<script>
+'use strict';
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+let W, H, D, M;
+function ajusta() { D = Math.min(devicePixelRatio || 1, 1.25); W = cv.width = (innerWidth * D) | 0; H = cv.height = (innerHeight * D) | 0; M = Math.min(W, H); }
+addEventListener('resize', ajusta); ajusta();
+
+const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[(Math.random() * a.length) | 0];
+const OURO = [255, 106, 31], OURO_CL = [255, 170, 110], MENTA = [190, 230, 255], AQUA = [40, 120, 235], CEU = [120, 180, 255], BRANCO = [245, 248, 255];
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+// ---------------------------------------------------------------- fundo comum: metal liquido (cobalto, gelo, laranja) com grao
+const FW = 384, FH = 216;
+const perm = new Uint8Array(512); { const p = Array.from({ length: 256 }, (_, i) => i); let q = 11; for (let i = 255; i > 0; i--) { q = (q * 1664525 + 1013904223) >>> 0; const j = q % (i + 1); [p[i], p[j]] = [p[j], p[i]]; } for (let i = 0; i < 512; i++) perm[i] = p[i & 255]; }
+const sua = t => t * t * t * (t * (t * 6 - 15) + 10);
+function vn(x, y) { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, X = xi & 255, Y = yi & 255;
+  const a = perm[perm[X] + Y] / 255, b = perm[perm[X + 1] + Y] / 255, c = perm[perm[X] + Y + 1] / 255, d = perm[perm[X + 1] + Y + 1] / 255, u = sua(xf), v = sua(yf);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
+function fbm(x, y) { let s = 0, a = .55; for (let o = 0; o < 3; o++) { s += a * vn(x, y); x = x * 2 + 17.1; y = y * 2 + 3.7; a *= .42; } return s; }
+const Hf = new Float32Array(FW * FH), NX = new Float32Array(FW * FH), NY = new Float32Array(FW * FH), MK = new Float32Array(FW * FH);
+for (let j = 0; j < FH; j++) for (let i = 0; i < FW; i++) {
+  const x = i / FW * 1.25 * (FW / FH), y = j / FH * 1.25, qx = fbm(x, y), qy = fbm(x + 5.2, y + 1.3);
+  const rx = fbm(x + 2.1 * qx + 1.7, y + 2.1 * qy + 9.2), ry = fbm(x + 2.1 * qx + 8.3, y + 2.1 * qy + 2.8);
+  Hf[j * FW + i] = fbm(x + 2.2 * rx, y + 2.2 * ry);
+}
+for (let j = 0; j < FH; j++) for (let i = 0; i < FW; i++) {
+  const k = j * FW + i, l = Hf[j * FW + Math.max(0, i - 1)], r = Hf[j * FW + Math.min(FW - 1, i + 1)], u = Hf[Math.max(0, j - 1) * FW + i], d = Hf[Math.min(FH - 1, j + 1) * FW + i];
+  NX[k] = (r - l) * 9; NY[k] = (d - u) * 9; MK[k] = .5;
+}
+const stops = [[0,[4,10,36]],[.16,[10,48,176]],[.34,[40,120,235]],[.5,[190,230,255]],[.58,[255,255,255]],[.66,[255,150,80]],[.72,[220,90,28]],[.8,[18,70,200]],[1,[4,10,36]]];
+const LUT = new Uint8Array(256 * 3); for (let i = 0; i < 256; i++) { const t = i / 255; let k = 0; while (k < stops.length - 2 && t > stops[k + 1][0]) k++; const [t0, c0] = stops[k], [t1, c1] = stops[k + 1], f = (t - t0) / (t1 - t0); for (let c = 0; c < 3; c++) LUT[i * 3 + c] = c0[c] + (c1[c] - c0[c]) * f; }
+const lo = document.createElement('canvas'); lo.width = FW; lo.height = FH; const lg = lo.getContext('2d'), limg = lg.createImageData(FW, FH), lpx = limg.data;
+
+const ondas = [], PT = { x: .5, y: .5, t: -99 };
+function onda(x, y) { ondas.push({ x, y, t0: typeof tAbs === 'number' ? tAbs : 0 }); if (ondas.length > 4) ondas.shift(); }
+let ultFundo = -9;
+function fundo() {
+  const agoraT = typeof tAbs === 'number' ? tAbs : 0;
+  const ondasVivas = ondas.some(o => agoraT - o.t0 < 3.6);
+  if (ondasVivas || agoraT - ultFundo > .25 || ultFundo < 0) { ultFundo = agoraT; calculaFundo(); }
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'low'; g.drawImage(lo, 0, 0, W, H);
+}
+function calculaFundo() {
+  const ph = .1 + (typeof tAbs === 'number' ? tAbs : 0) * .012;  // muito lento: e um fundo, nao o protagonista
+  for (let k = 0, p = 0; k < FW * FH; k++, p += 4) {
+    let v = Hf[k] * 2.7 + ph, rp = 0;
+    if (ondas.length) { const ci = k % FW / FW * (FW / FH), cj = (k / FW | 0) / FH; for (const o of ondas) { const ag = (typeof tAbs === 'number' ? tAbs : 0) - o.t0; if (ag > 3.6) continue; const dd = Math.hypot(ci - o.x * (FW / FH), cj - o.y), w = dd - ag * .33; if (Math.abs(w) < .1) rp += Math.cos(w * 34) * (1 - Math.abs(w) / .1) * Math.exp(-ag * .9) * .22; } }
+    v = (v + rp) % 1; if (v < 0) v += 1; const li = (v * 255 | 0) * 3;
+    const lt = .5 + (NX[k] * -.55 + NY[k] * -.8) * .5 + rp * 1.4, sh = (.5 + .75 * lt) * .62, sp = Math.pow(Math.max(0, lt - .6) * 2.5, 2) * .9;
+    lpx[p] = Math.min(255, LUT[li] * sh + sp * 150); lpx[p + 1] = Math.min(255, LUT[li + 1] * sh + sp * 150); lpx[p + 2] = Math.min(255, LUT[li + 2] * sh + sp * 170); lpx[p + 3] = 255;
+  }
+  lg.putImageData(limg, 0, 0);
+}
+
+// ---------------------------------------------------------------- som: o ferraz-cena manda amostras do que sai nas colunas (16 kHz, mono)
+const NB = 32, NF = 1024;
+const AUD = { bandas: new Float32Array(NB), pico: new Float32Array(NB), rms: 0, som: false, desde: -99, ult: -99, ativo: false, batida: 0, mediaGrave: 0, ultBatida: -99, chegou: -99 };
+const hann = Float32Array.from({ length: NF }, (_, i) => .5 - .5 * Math.cos(TAU * i / (NF - 1))), fr = new Float32Array(NF), fi = new Float32Array(NF);
+const bordas = Array.from({ length: NB + 1 }, (_, k) => Math.round(3 * Math.pow(160, k / NB)));
+function fft() {
+  for (let i = 1, j = 0; i < NF; i++) { let b = NF >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { let t = fr[i]; fr[i] = fr[j]; fr[j] = t; t = fi[i]; fi[i] = fi[j]; fi[j] = t; } }
+  for (let n = 2; n <= NF; n <<= 1) { const a = -TAU / n, wr = Math.cos(a), wi = Math.sin(a); for (let i = 0; i < NF; i += n) { let cr = 1, ci = 0; for (let k = 0; k < n / 2; k++) { const u = i + k, v = u + n / 2, xr = fr[v] * cr - fi[v] * ci, xi = fr[v] * ci + fi[v] * cr; fr[v] = fr[u] - xr; fi[v] = fi[u] - xi; fr[u] += xr; fi[u] += xi; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } }
+}
+window.setAudio = b64 => {
+  const agora = performance.now() / 1000, bin = atob(b64), n = Math.min(NF, bin.length >> 1); let soma = 0;
+  for (let i = 0; i < NF; i++) { let v = 0; if (i < n) { v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; v /= 32768; } soma += v * v; fr[i] = v * hann[i]; fi[i] = 0; }
+  AUD.rms = Math.sqrt(soma / NF); AUD.chegou = agora;
+  if (AUD.rms > .0025) { if (!AUD.som) { AUD.som = true; AUD.desde = agora; } AUD.ult = agora; }
+  if (agora - AUD.ult > 3) AUD.som = false;
+  AUD.ativo = AUD.som && agora - AUD.desde > 1.2;
+  if (!AUD.som) { for (let k = 0; k < NB; k++) { AUD.bandas[k] *= .9; AUD.pico[k] = Math.max(0, AUD.pico[k] - .02); } return; }
+  fft();
+  for (let k = 0; k < NB; k++) {
+    let p = 0, c = 0; for (let b = bordas[k]; b < Math.max(bordas[k] + 1, bordas[k + 1]); b++) { p += fr[b] * fr[b] + fi[b] * fi[b]; c++; }
+    const db = 20 * Math.log10(Math.sqrt(p / c) / (NF / 4) + 1e-9) + k * .45, lv = clamp((db + 78) / 52);
+    AUD.bandas[k] = lv > AUD.bandas[k] ? lv : AUD.bandas[k] + (lv - AUD.bandas[k]) * .22;
+    AUD.pico[k] = Math.max(AUD.pico[k] - .014, AUD.bandas[k]);
+  }
+  const grave = (AUD.bandas[0] + AUD.bandas[1] + AUD.bandas[2] + AUD.bandas[3]) / 4;
+  if (grave > AUD.mediaGrave * 1.3 + .07 && agora - AUD.ultBatida > .28) { AUD.batida = 1; AUD.ultBatida = agora; }
+  AUD.mediaGrave += (grave - AUD.mediaGrave) * .12;
+};
+
+// ================================================================ CENA 1: METAMORFOSE
+// Uma nuvem de pontos (como no portfólio) que se desfaz e volta a juntar noutras formas.
+function Metamorfose() {
+  const N = 2400;
+  const nomes = ['Esfera', 'F', 'Cadeado', 'Rede', 'Onda', 'Anel'];
+  let alvos = [], pos = null, atraso = null, cores = [], fase = 0, tFase = 0, pronto = false;
+  const PX = new Float32Array(N), PY = new Float32Array(N), PB = new Uint8Array(N);
+  const PERIODO = 9;
+
+  const esfera = n => Array.from({ length: n }, (_, i) => { const y = 1 - 2 * (i + .5) / n, r = Math.sqrt(1 - y * y), th = i * 2.39996; return [Math.cos(th) * r * .85, y * .85, Math.sin(th) * r * .85]; });
+  const anel = n => Array.from({ length: n }, () => {
+    const u = rnd(0, TAU), v = rnd(0, TAU), R = .68, r = .2;
+    let x = (R + r * Math.cos(v)) * Math.cos(u), y = r * Math.sin(v), z = (R + r * Math.cos(v)) * Math.sin(u);
+    const c = Math.cos(.55), s = Math.sin(.55); return [x, y * c - z * s, y * s + z * c];
+  });
+  const onda = n => { const k = Math.ceil(Math.sqrt(n)); const o = []; for (let i = 0; i < n; i++) { const a = (i % k) / k * 2 - 1, b = ((i / k) | 0) / k * 2 - 1; o.push([a * 1.15, .16 * Math.sin(a * 5) * Math.cos(b * 4) - .15, b * 1.15]); } return o; };
+  const cadeado = n => {
+    const o = [];
+    for (let i = 0; i < n; i++) {
+      if (i < n * .62) { // corpo: superfície de uma caixa
+        const f = (Math.random() * 6) | 0, a = rnd(-1, 1), b = rnd(-1, 1), sx = .5, sy = .36, sz = .22;
+        const p = [[sx, a * sy, b * sz], [-sx, a * sy, b * sz], [a * sx, sy, b * sz], [a * sx, -sy, b * sz], [a * sx, b * sy, sz], [a * sx, b * sy, -sz]][f];
+        o.push([p[0], p[1] - .3, p[2]]);
+      } else { // haste: meio toro
+        const a = rnd(0, Math.PI), v = rnd(0, TAU), R = .3, r = .07;
+        o.push([(R + r * Math.cos(v)) * Math.cos(a) * 1.0, .06 + (R + r * Math.cos(v)) * Math.sin(a) * 1.15, r * Math.sin(v)]);
+      }
+    }
+    return o;
+  };
+  const rede = n => {
+    const nos = Array.from({ length: 16 }, () => { let p; do { p = [rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)]; } while (Math.hypot(...p) > 1); return p.map(v => v * .8); });
+    const arestas = [];
+    nos.forEach((a, i) => nos.map((b, j) => [Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), j]).filter(x => x[1] !== i).sort((x, y) => x[0] - y[0]).slice(0, 2).forEach(x => arestas.push([i, x[1]])));
+    return Array.from({ length: n }, () => {
+      if (Math.random() < .3) { const p = pick(nos); return [p[0] + rnd(-.05, .05), p[1] + rnd(-.05, .05), p[2] + rnd(-.05, .05)]; }
+      const [i, j] = pick(arestas), t = Math.random(); return [0, 1, 2].map(k => nos[i][k] + (nos[j][k] - nos[i][k]) * t);
+    });
+  };
+  const glifo = n => {
+    const s = 220, c = document.createElement('canvas'); c.width = c.height = s;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.font = `800 ${s * .95}px 'Syne', 'Hanken Grotesk', sans-serif`; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText('F', s / 2, s * .8);
+    const d = x.getImageData(0, 0, s, s).data, pts = [];
+    for (let i = 0; i < s * s; i++) if (d[i * 4 + 3] > 128) pts.push([((i % s) - s / 2) / (s / 2) * .95, -(((i / s) | 0) - s * .5) / (s / 2) * .95 + .1]);
+    if (!pts.length) return esfera(n);
+    return Array.from({ length: n }, () => { const p = pick(pts); return [p[0], p[1], pick([-1, 1]) * .1 + rnd(-.02, .02)]; });
+  };
+  const plano = arr => { const f = new Float32Array(arr.length * 3); arr.forEach((p, i) => { f[3 * i] = p[0]; f[3 * i + 1] = p[1]; f[3 * i + 2] = p[2]; }); return f; };
+  function formas() { return [esfera(N), glifo(N), cadeado(N), rede(N), onda(N), anel(N)].map(plano); }
+  function nova(i) { atraso = Float32Array.from({ length: N }, () => rnd(0, 1.6)); tFase = 0; fase = i; }
+  return {
+    nome: 'Metamorfose', duracao: PERIODO * 6,
+    init() {
+      pronto = false;
+      const arranca = () => { alvos = formas(); pos = Float32Array.from(alvos[0]); cores = Array.from({ length: 10 }, (_, b) => rgba(mix(CEU, MENTA, b / 9), 1)); nova(0); pronto = true; };
+      if (document.fonts && document.fonts.load) document.fonts.load("800 100px 'Syne'").then(arranca, arranca); else arranca();
+    },
+    desenha(t, dt, a) {
+      if (!pronto) return;
+      tFase += dt;
+      if (tFase > PERIODO) nova((fase + 1) % alvos.length);
+      const alvo = alvos[fase], k = 1 - Math.exp(-dt * 2.6);
+      if (tFase < 6) {   // depois de assentar, os pontos já não se mexem: poupa o ciclo todo
+        const giroK = dt * 2.2 * .9;
+        for (let i = 0; i < N; i++) {
+          if (tFase <= atraso[i]) continue;
+          const j = 3 * i, dx = alvo[j] - pos[j], dy = alvo[j + 1] - pos[j + 1], dz = alvo[j + 2] - pos[j + 2];
+          const d = Math.sqrt(dx * dx + dy * dy + dz * dz), giro = Math.min(d, .6) * giroK;
+          pos[j] += dx * k - dz * giro * .4; pos[j + 1] += dy * k; pos[j + 2] += dz * k + dx * giro * .4;
+        }
+      }
+      const ry = t * .32, rx = .22 + .1 * Math.sin(t * .13), cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
+      const S = M * .62 * 1.9, cxp = W * .5, cyp = H * .46;
+      for (let i = 0; i < N; i++) {
+        const j = 3 * i, resp = .012 * Math.sin(t * 1.4 + i * .37);
+        const x = pos[j] + resp, y = pos[j + 1] + resp * .7, z = pos[j + 2];
+        const x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y1 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+        const e = 1 / (3 - z2 * 1.1);
+        PX[i] = cxp + x1 * S * e; PY[i] = cyp - y1 * S * e;
+        const prof = (z2 + 1) / 2; PB[i] = prof <= 0 ? 0 : prof >= 1 ? 9 : (prof * 9) | 0;
+      }
+      g.globalCompositeOperation = 'lighter';
+      for (let b = 0; b < 10; b++) {   // um só fillStyle e um só fill() por faixa de profundidade
+        const tam = (1.3 + (b + .5) / 10 * 2.0) * D;
+        g.fillStyle = cores[b]; g.beginPath();
+        for (let i = 0; i < N; i++) if (PB[i] === b) g.rect(PX[i], PY[i], tam, tam);
+        g.fill();
+      }
+      g.globalCompositeOperation = 'source-over';
+    },
+    legenda() { return pronto ? 'Metamorfose · ' + nomes[fase] : 'Metamorfose'; },
+  };
+}
+
+// ---------------------------------------------------------------- utilitarios das cenas novas
+const CUR = ["1...........", "11..........", "121.........", "1221........", "12221.......", "122221......", "1222221.....", "12222221....", "122222221...", "1222222221..", "12222222221.", "122222211111", "1221221.....", "121.1221....", "11..1221....", "1....1221...", ".....1221...", "......11...."];
+let curImg = null;
+function cursorImg() {
+  if (curImg && curImg.u === Math.round(4.5 * D)) return curImg.c;
+  const u = Math.round(4.5 * D), c = document.createElement('canvas'); c.width = 13 * u; c.height = 19 * u; const x = c.getContext('2d');
+  x.fillStyle = '#ff6a1f'; CUR.forEach((r, j) => [...r].forEach((q, i) => { if (q !== '.') x.fillRect((i + 1) * u, (j + 1) * u, u, u); }));
+  CUR.forEach((r, j) => { let primeiro = true; [...r].forEach((q, i) => { if (q === '.') return; let cor = '#050a1e'; if (q === '2') { cor = primeiro ? '#c3cde6' : '#fff'; primeiro = false; } else primeiro = false; x.fillStyle = cor; x.fillRect(i * u, j * u, u, u); }); });
+  curImg = { u, c }; return c;
+}
+function desenhaCursor(x, y, esc) { const c = cursorImg(); g.drawImage(c, Math.round(x), Math.round(y), c.width * esc, c.height * esc); }
+const quad = (x, y, s, cor, a = 1) => { g.fillStyle = rgba(cor, a); const q = Math.max(1, Math.round(s)); g.fillRect(Math.round(x - q / 2), Math.round(y - q / 2), q, q); };
+function pixelRajada(arr, x, y, n, vel) { for (let i = 0; i < n; i++) { const a = rnd(0, TAU), v = rnd(.3, 1) * vel; arr.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - vel * .3, vida: rnd(.5, 1), l: 0, s: rnd(4, 8) * D, c: pick([BRANCO, OURO, MENTA, OURO]) }); } }
+function pixelAtualiza(arr, dt) { for (let i = arr.length - 1; i >= 0; i--) { const p = arr[i]; p.l += dt; if (p.l > p.vida) { arr.splice(i, 1); continue; } p.vy += 900 * D * dt; p.x += p.vx * dt; p.y += p.vy * dt; quad(p.x, p.y, p.s * (1 - p.l / p.vida), p.c); } }
+const ponteiroReal = () => PAPEL && tAbs - PT.t < 5;
+
+// ================================================================ CENA 2: CURSOR FANTASMA
+// Um cursor sozinho vai clicar nas ferramentas. Cada clique faz uma onda no liquido. No papel de parede segue o rato a sério.
+function Cursor() {
+  const FERR = ['ssh', 'git', 'docker', 'tailscale', 'nmap', 'vpn', 'tmux', 'vim', 'wireshark', 'burp', 'curl', 'rsync'];
+  let c, rasto, alvos, ai, press, parts, cliques;
+  const novo = () => ({ x: rnd(.12, .86) * W, y: rnd(.16, .76) * H, nome: pick(FERR), t: 0 });
+  return {
+    nome: 'Cursor fantasma', duracao: 45,
+    init() { c = { x: W * .5, y: H * .5 }; rasto = []; parts = []; alvos = Array.from({ length: 5 }, novo); ai = 0; press = 0; cliques = 0; },
+    desenha(t, dt, a) {
+      const real = ponteiroReal(), alvo = real ? { x: PT.x * W, y: PT.y * H } : alvos[ai];
+      c.x += (alvo.x - c.x) * (1 - Math.exp(-3.2 * dt)); c.y += (alvo.y - c.y) * (1 - Math.exp(-3.2 * dt));
+      press = Math.max(0, press - dt);
+      if (!real && Math.hypot(alvo.x - c.x, alvo.y - c.y) < 14 * D && press <= 0) {
+        press = .22; cliques++; onda(alvo.x / W, alvo.y / H); pixelRajada(parts, alvo.x, alvo.y, 16, 520 * D); alvos[ai] = novo(); ai = (ai + 1 + (Math.random() * 3 | 0)) % alvos.length;
+      }
+      rasto.push({ x: c.x, y: c.y }); if (rasto.length > 24) rasto.shift();
+      rasto.forEach((p, i) => { const k = i / rasto.length; quad(Math.round(p.x / (7 * D)) * 7 * D, Math.round(p.y / (7 * D)) * 7 * D, (4 + k * 13) * D, mix(AQUA, MENTA, k), .25 + k * .6); });
+      g.font = `700 ${Math.round(16 * D)}px 'Syne', sans-serif`; g.textBaseline = 'middle';
+      alvos.forEach((q, i) => {
+        const w = Math.round(g.measureText(q.nome.toUpperCase()).width + 44 * D), h = Math.round(44 * D), x = Math.round(q.x - w / 2), y = Math.round(q.y - h / 2), quente = !real && i === ai;
+        g.fillStyle = 'rgba(4,10,36,.62)'; g.fillRect(x, y, w, h); g.strokeStyle = quente ? '#ff6a1f' : 'rgba(190,230,255,.85)'; g.lineWidth = 2 * D; g.strokeRect(x + D, y + D, w - 2 * D, h - 2 * D);
+        g.fillStyle = quente ? '#ff6a1f' : '#fff'; g.letterSpacing = `${2 * D}px`; g.textAlign = 'center'; g.fillText(q.nome.toUpperCase(), q.x, q.y + D); g.letterSpacing = '0px';
+      });
+      pixelAtualiza(parts, dt);
+      const e = (press > 0 ? .88 : 1) * (D > 1 ? 1 : 1);
+      desenhaCursor(c.x, c.y, e);
+    },
+    legenda() { return 'Cursor fantasma · ' + cliques + ' cliques'; },
+  };
+}
+
+// ================================================================ CENA 3: GOTAS
+// Poucas gotas de metal caem no liquido e cada uma abre uma onda. Leve e limpa. No papel de parede o clique deixa cair uma gota.
+function Gotas() {
+  let d, aneis, prox;
+  const nova = (x, yAlvo) => ({ x: x ?? rnd(.1, .9) * W, y: -20 * D, vy: 0, alvo: yAlvo ?? rnd(.3, .72) * H, r: rnd(.014, .024) * M, c: Math.random() < .3 ? OURO : BRANCO });
+  return {
+    nome: 'Gotas', duracao: 45,
+    init() { d = []; aneis = []; prox = 0; if (PAPEL) addEventListener('mousedown', e => { if (d) d.push(nova(e.clientX * D, e.clientY * D)); }); },
+    desenha(t, dt, a) {
+      prox -= dt; if (prox <= 0 && d.length < 4) { d.push(nova()); prox = rnd(.5, 1.4); }
+      for (let i = d.length - 1; i >= 0; i--) {
+        const q = d[i]; q.vy += 1500 * D * dt; q.y += q.vy * dt;
+        if (q.y >= q.alvo) { onda(q.x / W, q.y / H); aneis.push({ x: q.x, y: q.y, t: 0, c: q.c }); d.splice(i, 1); continue; }
+        // gota alongada na queda: cauda fina + corpo redondo com brilho
+        g.fillStyle = rgba(q.c, .5); g.beginPath(); g.moveTo(q.x, q.y - q.r * 4); g.lineTo(q.x + q.r * .7, q.y - q.r * .4); g.lineTo(q.x - q.r * .7, q.y - q.r * .4); g.closePath(); g.fill();
+        g.fillStyle = rgba(q.c, 1); g.beginPath(); g.arc(q.x, q.y, q.r, 0, TAU); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.arc(q.x - q.r * .3, q.y - q.r * .3, q.r * .28, 0, TAU); g.fill();
+      }
+      for (let i = aneis.length - 1; i >= 0; i--) {
+        const r = aneis[i]; r.t += dt; if (r.t > 1.6) { aneis.splice(i, 1); continue; }
+        const raio = (r.t / 1.6) * M * .16 + 10 * D; g.strokeStyle = rgba(r.c, 1 - r.t / 1.6); g.lineWidth = 4 * D; g.beginPath(); g.ellipse(r.x, r.y, raio, raio * .45, 0, 0, TAU); g.stroke();
+      }
+    },
+    legenda() { return 'Gotas'; },
+  };
+}
+
+// ================================================================ CENA 4: BLOCOS
+// Um jogo de tijolos que joga sozinho. No papel de parede, o rato guia a raquete.
+function Blocos() {
+  const COLS = 14, ROWS = 6, COR = [OURO, BRANCO, MENTA, CEU, AQUA, [24, 70, 190]];
+  let b, bola, rq, parts, rasto, pontos, espera;
+  const grelha = () => ({ x0: W * .08, y0: H * .13, bw: W * .84 / COLS, bh: H * .045 });
+  function novaGrelha() { b = Array.from({ length: ROWS }, () => Array.from({ length: COLS }, () => true)); }
+  function servir() { bola = { x: rq.x, y: H * .72, vx: rnd(-.4, .4) * M * .55, vy: -M * .6, tr: [] }; }
+  return {
+    nome: 'Blocos', duracao: 45,
+    init() { rq = { x: W / 2, w: M * .2 }; parts = []; pontos = 0; espera = 0; novaGrelha(); servir(); },
+    desenha(t, dt, a) {
+      const G = grelha(), real = ponteiroReal(), py = H * .78, ph = 14 * D;
+      const alvo = real ? PT.x * W : bola.x + Math.sin(t * .8) * M * .05;
+      rq.x += (clamp(alvo, rq.w / 2, W - rq.w / 2) - rq.x) * (1 - Math.exp(-(real ? 9 : 4.2) * dt));
+      if (espera > 0) espera -= dt;
+      else {
+        const passos = 3; for (let s = 0; s < passos; s++) {
+          const px0 = bola.x, py0 = bola.y; bola.x += bola.vx * dt / passos; bola.y += bola.vy * dt / passos;
+          if (bola.x < 8 * D) { bola.x = 8 * D; bola.vx = Math.abs(bola.vx); } if (bola.x > W - 8 * D) { bola.x = W - 8 * D; bola.vx = -Math.abs(bola.vx); } if (bola.y < 8 * D) { bola.y = 8 * D; bola.vy = Math.abs(bola.vy); }
+          if (bola.vy > 0 && bola.y > py - 8 * D && bola.y < py + ph && Math.abs(bola.x - rq.x) < rq.w / 2 + 8 * D) { const u = (bola.x - rq.x) / (rq.w / 2); const v = Math.hypot(bola.vx, bola.vy) * 1.01; bola.vx = u * v * .8; bola.vy = -Math.sqrt(Math.max(.05, v * v - bola.vx * bola.vx)); bola.y = py - 8 * D; }
+          const ci = Math.floor((bola.x - G.x0) / G.bw), ri = Math.floor((bola.y - G.y0) / G.bh);
+          if (ci >= 0 && ci < COLS && ri >= 0 && ri < ROWS && b[ri][ci]) {
+            b[ri][ci] = false; pontos++; pixelRajada(parts, G.x0 + (ci + .5) * G.bw, G.y0 + (ri + .5) * G.bh, 7, 380 * D);
+            const pci = Math.floor((px0 - G.x0) / G.bw); if (pci !== ci) bola.vx *= -1; else bola.vy *= -1;
+          }
+        }
+        bola.tr.push({ x: bola.x, y: bola.y }); if (bola.tr.length > 10) bola.tr.shift();
+        if (bola.y > H + 20) { servir(); espera = .6; }
+        if (b.every(r => r.every(v => !v))) { espera = 1.2; novaGrelha(); servir(); }
+      }
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (b[r][c]) {
+        const x = Math.round(G.x0 + c * G.bw), y = Math.round(G.y0 + r * G.bh), w = Math.round(G.bw) - Math.round(3 * D), h = Math.round(G.bh) - Math.round(3 * D);
+        g.fillStyle = rgba(COR[r], .95); g.fillRect(x, y, w, h); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x, y, w, Math.round(2 * D)); g.fillStyle = 'rgba(4,10,36,.35)'; g.fillRect(x, y + h - Math.round(2 * D), w, Math.round(2 * D));
+      }
+      bola.tr.forEach((q, i) => quad(q.x, q.y, (3 + i * .7) * D, OURO, (i + 1) / bola.tr.length * .7));
+      quad(bola.x, bola.y, 12 * D, BRANCO);
+      g.fillStyle = '#fff'; g.fillRect(Math.round(rq.x - rq.w / 2), Math.round(py), Math.round(rq.w), Math.round(ph)); g.fillStyle = '#ff6a1f'; g.fillRect(Math.round(rq.x - rq.w / 2), Math.round(py), Math.round(10 * D), Math.round(ph)); g.fillRect(Math.round(rq.x + rq.w / 2 - 10 * D), Math.round(py), Math.round(10 * D), Math.round(ph));
+      pixelAtualiza(parts, dt);
+    },
+    legenda() { return 'Blocos · ' + pontos + ' pontos'; },
+  };
+}
+
+// ================================================================ CENA: LIQUIDO (so o metal liquido a mexer devagar, com umas estrelas)
+function Liquido() {
+  let est = [];
+  const estrela = (x, y, r, c) => { g.fillStyle = rgba(c, 1); g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r * .16, y - r * .16); g.lineTo(x + r, y); g.lineTo(x + r * .16, y + r * .16); g.lineTo(x, y + r); g.lineTo(x - r * .16, y + r * .16); g.lineTo(x - r, y); g.lineTo(x - r * .16, y - r * .16); g.closePath(); g.fill(); };
+  return {
+    nome: 'Liquido', duracao: 45,
+    init() { est = Array.from({ length: 7 }, () => ({ x: rnd(.08, .92), y: rnd(.1, .8), r: rnd(.008, .02), ph: rnd(0, TAU), v: rnd(.25, .6), c: Math.random() < .5 ? BRANCO : OURO })); },
+    desenha(t, dt, a) { for (const e of est) { const p = Math.max(0, Math.sin(t * e.v + e.ph)); if (p > .02) estrela(e.x * W, e.y * H, e.r * M * p, e.c); } },
+    legenda() { return 'Líquido'; },
+  };
+}
+
+// ================================================================ CENA: SOM (so aparece quando algo toca: musica, Spotify, video)
+// Colunas de blocos a subir e descer ao ritmo do que se ouve; cada batida forte faz uma onda no liquido.
+function Som() {
+  const FILAS = 22;
+  return {
+    nome: 'Som', duracao: 1e9,
+    init() {},
+    desenha(t, dt, a) {
+      if (AUD.batida) { AUD.batida = 0; onda(.5, .5); }
+      const x0 = W * .07, larg = W * .86, base = H * .78, alt = H * .62, cw = larg / NB, ch = alt / FILAS, gap = Math.max(2, Math.round(2.5 * D));
+      const sem = performance.now() / 1000 - AUD.chegou > 1.5;   // sem dados (pre-visualizacao): respira devagar
+      for (let c = 0; c < NB; c++) {
+        const lv = sem ? .15 + .1 * Math.sin(t * 1.3 + c * .5) : AUD.bandas[c], n = Math.round(lv * FILAS), x = Math.round(x0 + c * cw);
+        for (let r = 0; r < n; r++) {
+          const u = r / FILAS, cor = u < .4 ? mix([14, 52, 190], AQUA, u / .4) : u < .72 ? mix(AQUA, MENTA, (u - .4) / .32) : u < .86 ? mix(MENTA, BRANCO, (u - .72) / .14) : OURO;
+          g.fillStyle = rgba(cor, .98); g.fillRect(x, Math.round(base - (r + 1) * ch + gap), Math.round(cw) - gap, Math.round(ch) - gap);
+        }
+        const pr = Math.min(FILAS - 1, Math.round((sem ? lv : AUD.pico[c]) * FILAS));
+        if (pr > n) { g.fillStyle = '#fff'; g.fillRect(x, Math.round(base - (pr + 1) * ch + gap), Math.round(cw) - gap, Math.round(ch * .45)); }
+      }
+    },
+    legenda() { return 'Som · a tocar'; },
+  };
+}
+
+// cena vazia: so o liquido (modo foco / poupanca)
+const Calmo = () => ({ nome: 'Calmo', duracao: 600, init() {}, desenha() {}, legenda() { return ''; } });
+
+// ================================================================ ORQUESTRA
+const PAPEL = location.search.includes('papel');
+let BAT = location.search.includes('bat=1');                  // pouca bateria: so o liquido (o ferraz-cena avisa)
+window.setBateria = b => { BAT = !!b; };
+const todas = { liquido: Liquido(), meta: Metamorfose(), cursor: Cursor(), gotas: Gotas(), blocos: Blocos(), calmo: Calmo(), som: Som() };
+for (const k in todas) todas[k].id = k;
+const grupos = PAPEL
+  ? { normal: ['liquido', 'gotas', 'cursor'], foco: ['calmo'], poupanca: ['calmo'], hacking: ['cursor', 'blocos', 'gotas'] }
+  : { normal: ['meta', 'liquido', 'cursor', 'gotas', 'blocos', 'som'] };
+let cenas = grupos.normal.map(k => todas[k]);
+if (PAPEL) {
+  document.getElementById('relogio').style.display = 'none'; document.getElementById('cena').style.display = 'none'; document.getElementById('marca').style.display = 'none';
+  addEventListener('mousemove', e => { PT.x = e.clientX / innerWidth; PT.y = e.clientY / innerHeight; PT.t = tAbs; });
+  addEventListener('mousedown', e => { PT.x = e.clientX / innerWidth; PT.y = e.clientY / innerHeight; PT.t = tAbs; onda(PT.x, PT.y); });
+  document.body.style.cursor = 'default';
+}
+let atual = 0, proxima = -1, tCena = 0, tFade = 0, t0 = performance.now(), tAbs = 0;
+// o papel de parede muda de cenas conforme o modo de uso (foco, hacking...)
+window.setModo = m => { cenas = (grupos[m] || grupos.normal).map(k => todas[k]); atual = Math.min(atual, cenas.length - 1); proxima = -1; tCena = 0; cenas[atual].init(); };
+const FADE = 1.2, legenda = document.getElementById('cena');
+// a primeira cena e sorteada (o som e a bateria mandam, se for caso disso)
+const idx = id => cenas.findIndex(c => c.id === id);
+function sorteia() {
+  const pool = cenas.map((c, i) => i).filter(i => i !== atual && cenas[i].id !== 'som' && cenas[i].id !== 'calmo');
+  return pool.length ? pool[(Math.random() * pool.length) | 0] : atual;
+}
+function comeca(i) { if (i === atual) { tCena = 0; return; } proxima = i; cenas[i].init(); tFade = 0; }
+atual = BAT && idx('liquido') >= 0 ? idx('liquido') : sorteia(); cenas[atual].init();
+
+function relogio() {
+  const d = new Date(), h = String(d.getHours()).padStart(2, '0'), m = String(d.getMinutes()).padStart(2, '0');
+  for (const id of ['hT', 'hF']) document.getElementById(id).innerHTML = `${h}<tspan class="dp">:</tspan>${m}`;
+  document.getElementById('data').textContent = d.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+relogio(); setInterval(relogio, 5000);
+// contra marcas no ecrã: o relógio vagueia devagar
+setInterval(() => { document.getElementById('relogio').style.transform = `translate(${rnd(-1.5, 1.5)}vw, ${rnd(-3, 3)}vh)`; }, 30000);
+
+let ultimo = 0;
+function frame(now) {
+  if ((PAPEL && now - ultimo < 41) || (BAT && now - ultimo < 83) || (!PAPEL && now - ultimo < 30)) { requestAnimationFrame(frame); return; }  // papel ~24/s; pouca bateria ~12/s
+  ultimo = now;
+  const dt = Math.min(.1, (now - t0) / 1000); t0 = now; tAbs += dt; tCena += dt;
+  if (AUD.ativo && performance.now() / 1000 - AUD.ult > 3) { AUD.ativo = false; AUD.som = false; }
+  fundo();
+  const A = cenas[atual];
+  if (proxima < 0) {
+    const forca = BAT ? idx('liquido') : (!PAPEL && AUD.ativo ? idx('som') : -1);
+    if (forca >= 0 && atual !== forca) comeca(forca);
+    else if (forca < 0 && (A.id === 'som' || tCena > A.duracao)) comeca(sorteia());
+    else if (forca >= 0 && tCena > A.duracao) tCena = 0;
+  }
+  if (proxima >= 0) {
+    tFade += dt; const k = ease(clamp(tFade / FADE));
+    const xw = W * k;
+    g.save(); g.beginPath(); g.rect(xw, 0, W - xw, H); g.clip(); A.desenha(tAbs, dt, 1); g.restore();
+    g.save(); g.beginPath(); g.rect(0, 0, xw, H); g.clip(); cenas[proxima].desenha(tAbs, dt, 1); g.restore();
+    g.fillStyle = '#ff6a1f'; g.fillRect(xw - 2 * D, 0, 4 * D, H);
+    if (tFade >= FADE) { atual = proxima; proxima = -1; tCena = 0; }
+  } else A.desenha(tAbs, dt, 1);
+  legenda.textContent = cenas[proxima >= 0 && tFade > FADE / 2 ? proxima : atual].legenda();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</html>

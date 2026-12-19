@@ -1,0 +1,7 @@
+.claude/
+ESTADO.md
+__pycache__/
+*.iso
+*.img
+*.log
+.taste-skill/

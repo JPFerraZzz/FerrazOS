@@ -1,0 +1,6 @@
+# Em modo live, a cache (Brave, miniaturas...) vai para a RAM: mais rápido e poupa a pen.
+if grep -qw boot=live /proc/cmdline 2>/dev/null; then
+  XDG_CACHE_HOME="/dev/shm/cache-$(id -un)"
+  mkdir -p "$XDG_CACHE_HOME" && chmod 700 "$XDG_CACHE_HOME"
+  export XDG_CACHE_HOME
+fi

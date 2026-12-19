@@ -1,0 +1,9 @@
+#!/bin/bash
+# Indicador do painel (genmon): modo da sessão live (cofre cifrado ou amnésico). Num sistema instalado não mostra nada.
+if grep -qw boot=live /proc/cmdline; then
+  if ls -d /run/live/persistence/*/ >/dev/null 2>&1; then modo="<span foreground='#ff6a1f'>◆</span> COFRE"; else modo="<span foreground='#ff6a1f'>◇</span> AMNÉSICO"; fi
+  echo "<txt> ${modo} </txt>"
+  echo "<tool>Sessão live: o amnésico não guarda nada ao desligar</tool>"
+else
+  echo "<txt></txt>"
+fi

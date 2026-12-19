@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Assistente do primeiro arranque: boas-vindas, teclado, Wi-Fi, palavra-passe e modo de uso."""
+import glob
+import os
+import subprocess
+import threading
+
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import GLib, Gtk  # noqa: E402
+
+CFG = os.path.expanduser("~/.config/ferrazos")
+os.makedirs(CFG, exist_ok=True)
+LIVE = "boot=live" in open("/proc/cmdline").read()
+COFRE = bool(glob.glob("/run/live/persistence/*/"))
+LAYOUTS = [("pt", "Português (PT)"), ("pt-br", "Português (Brasil)"), ("us", "Inglês (EUA)"), ("gb", "Inglês (Reino Unido)"),
+           ("es", "Espanhol"), ("fr", "Francês"), ("de", "Alemão")]
+MODOS = [("normal", "Normal: equilibrado"), ("foco", "Foco: sem notificações, desempenho máximo"),
+         ("hacking", "Hacking: MAC aleatório e fundo de radar"), ("poupanca", "Poupança: bateria em primeiro lugar")]
+
+
+def correr(cmd):
+    return subprocess.run(cmd, capture_output=True, text=True).stdout
+
+
+def pagina(titulo, sub):
+    caixa = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+    caixa.set_border_width(26)
+    t = Gtk.Label(xalign=0); t.set_markup(f'<span size="x-large" weight="heavy">{titulo}</span>')
+    s = Gtk.Label(label=sub, xalign=0, wrap=True)
+    caixa.pack_start(t, False, False, 0); caixa.pack_start(s, False, False, 0)
+    return caixa
+
+
+jan = Gtk.Window(title="Bem-vindo ao FerrazOS")
+jan.set_default_size(620, 520)
+jan.set_position(Gtk.WindowPosition.CENTER)
+try:
+    jan.set_icon_from_file("/usr/share/ferrazos/logo.png")
+except Exception:
+    pass
+pilha = Gtk.Stack(transition_type=Gtk.StackTransitionType.SLIDE_LEFT, transition_duration=250)
+
+# 1. boas-vindas
+p1 = pagina("FerrazOS", "")
+if LIVE:
+    msg = ("Cofre cifrado ligado: o que guardares fica na pen, cifrado." if COFRE
+           else "Modo amnésico: ao desligar, nada fica guardado.")
+else:
+    msg = "Sistema instalado no disco."
+p1.pack_start(Gtk.Label(label=msg + "\n\nVamos configurar o essencial em 4 passos. Podes saltar qualquer um.", xalign=0, wrap=True), False, False, 8)
+p1.pack_start(Gtk.Label(label="Idioma: o sistema vem em português de Portugal.", xalign=0), False, False, 0)
+pilha.add_named(p1, "p1")
+
+# 2. teclado
+p2 = pagina("Teclado", "Escolhe a disposição do teu teclado.")
+caixa_t = Gtk.ComboBoxText()
+for k, n in LAYOUTS:
+    caixa_t.append(k, n)
+caixa_t.set_active_id("pt")
+caixa_t.connect("changed", lambda c: (subprocess.run(["setxkbmap", c.get_active_id()]),
+                                       subprocess.run(["xfconf-query", "-c", "keyboard-layout", "-p", "/Default/XkbDisable", "-n", "-t", "bool", "-s", "false"]),
+                                       subprocess.run(["xfconf-query", "-c", "keyboard-layout", "-p", "/Default/XkbLayout", "-n", "-t", "string", "-s", c.get_active_id().split("-")[0]])))
+p2.pack_start(caixa_t, False, False, 6)
+teste = Gtk.Entry(placeholder_text="Escreve aqui para testar: ç ã é @ / \\ |")
+p2.pack_start(teste, False, False, 6)
+pilha.add_named(p2, "p2")
+
+# 3. wi-fi
+p3 = pagina("Wi-Fi", "Liga-te a uma rede (opcional).")
+lista = Gtk.ListStore(str, int, str)
+vista = Gtk.TreeView(model=lista)
+for i, c in enumerate(["Rede", "Sinal"]):
+    vista.append_column(Gtk.TreeViewColumn(c, Gtk.CellRendererText(), text=i))
+sw = Gtk.ScrolledWindow(); sw.set_min_content_height(150); sw.add(vista)
+p3.pack_start(sw, True, True, 0)
+pw = Gtk.Entry(visibility=False, placeholder_text="Palavra-passe da rede")
+estado = Gtk.Label(xalign=0)
+b_lig = Gtk.Button(label="Ligar")
+b_act = Gtk.Button(label="Procurar redes")
+
+
+def procurar(*_):
+    estado.set_text("A procurar…")
+
+    def t():
+        saida = correr(["nmcli", "-t", "-f", "SSID,SIGNAL", "dev", "wifi", "list", "--rescan", "yes"])
+        redes = {}
+        for l in saida.splitlines():
+            p = l.rsplit(":", 1)
+            if len(p) == 2 and p[0] and p[1].isdigit():
+                redes[p[0]] = max(redes.get(p[0], 0), int(p[1]))
+        GLib.idle_add(preencher, sorted(redes.items(), key=lambda x: -x[1]))
+    threading.Thread(target=t, daemon=True).start()
+
+
+def preencher(redes):
+    lista.clear()
+    for n, s in redes:
+        lista.append([n, s, ""])
+    estado.set_text("" if redes else "Nenhuma rede encontrada (cabo ligado ou sem placa Wi-Fi?).")
+
+
+def ligar(*_):
+    sel, it = vista.get_selection().get_selected()
+    if not it:
+        estado.set_text("Escolhe uma rede da lista.")
+        return
+    ssid = sel[it][0]
+    estado.set_text(f"A ligar a {ssid}…")
+
+    def t():
+        cmd = ["nmcli", "dev", "wifi", "connect", ssid] + (["password", pw.get_text()] if pw.get_text() else [])
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        GLib.idle_add(estado.set_text, "Ligado." if r.returncode == 0 else "Falhou: " + (r.stderr or r.stdout).strip()[:120])
+    threading.Thread(target=t, daemon=True).start()
+
+
+b_act.connect("clicked", procurar); b_lig.connect("clicked", ligar)
+linha = Gtk.Box(spacing=8); linha.pack_start(pw, True, True, 0); linha.pack_start(b_act, False, False, 0); linha.pack_start(b_lig, False, False, 0)
+p3.pack_start(linha, False, False, 0); p3.pack_start(estado, False, False, 0)
+pilha.add_named(p3, "p3")
+
+# 4. palavra-passe e modo
+p4 = pagina("Quase pronto", "Segurança e modo de uso.")
+cx = Gtk.ComboBoxText()
+for k, n in MODOS:
+    cx.append(k, n)
+cx.set_active_id("normal")
+p4.pack_start(Gtk.Label(label="Modo de uso (muda com Super+Espaço quando quiseres):", xalign=0), False, False, 0)
+p4.pack_start(cx, False, False, 0)
+txt = "Muda a palavra-passe (a de origem é ferraz)." if LIVE else "Podes mudar a palavra-passe quando quiseres."
+p4.pack_start(Gtk.Label(label=txt, xalign=0), False, False, 8)
+b_pw = Gtk.Button(label="Mudar palavra-passe")
+b_pw.connect("clicked", lambda *_: subprocess.Popen(["xfce4-terminal", "--title=Nova palavra-passe", "-e", "bash -c 'passwd; read -p \"Enter para fechar\"'"]))
+p4.pack_start(b_pw, False, False, 0)
+p4.pack_start(Gtk.Label(label="Tailscale: depois liga a VPN nos widgets ou com Super+Espaço.", xalign=0), False, False, 8)
+pilha.add_named(p4, "p4")
+
+ordem = ["p1", "p2", "p3", "p4"]
+btn_ant = Gtk.Button(label="Anterior")
+btn_seg = Gtk.Button(label="Seguinte")
+btn_sair = Gtk.CheckButton(label="Não mostrar mais")
+btn_sair.set_active(True)
+
+
+def atualiza():
+    i = ordem.index(pilha.get_visible_child_name())
+    btn_ant.set_sensitive(i > 0)
+    btn_seg.set_label("Concluir" if i == len(ordem) - 1 else "Seguinte")
+    if ordem[i] == "p3" and not lista.get_iter_first():
+        procurar()
+
+
+def seguinte(*_):
+    i = ordem.index(pilha.get_visible_child_name())
+    if i == len(ordem) - 1:
+        subprocess.Popen(["ferraz-modo", cx.get_active_id()])
+        if btn_sair.get_active():
+            open(CFG + "/boasvindas-feito", "w").close()
+        Gtk.main_quit()
+        return
+    pilha.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT)
+    pilha.set_visible_child_name(ordem[i + 1]); atualiza()
+
+
+def anterior(*_):
+    i = ordem.index(pilha.get_visible_child_name())
+    pilha.set_transition_type(Gtk.StackTransitionType.SLIDE_RIGHT)
+    pilha.set_visible_child_name(ordem[i - 1]); atualiza()
+
+
+btn_seg.connect("clicked", seguinte); btn_ant.connect("clicked", anterior)
+rodape = Gtk.Box(spacing=8); rodape.set_border_width(14)
+rodape.pack_start(btn_sair, False, False, 0)
+rodape.pack_end(btn_seg, False, False, 0); rodape.pack_end(btn_ant, False, False, 0)
+raiz = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+raiz.pack_start(pilha, True, True, 0); raiz.pack_start(rodape, False, False, 0)
+jan.add(raiz)
+jan.connect("destroy", Gtk.main_quit)
+jan.show_all()
+atualiza()
+Gtk.main()

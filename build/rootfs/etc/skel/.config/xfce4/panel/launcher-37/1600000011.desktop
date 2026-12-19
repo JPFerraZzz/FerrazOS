@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Lixo
+Comment=Abrir o lixo
+Exec=thunar trash:///
+Icon=user-trash
+Terminal=false
+StartupNotify=true

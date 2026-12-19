@@ -1,0 +1,156 @@
+# grupo | tipo | alvo | nome | descrição
+# tipos:  g = aplicação gráfica que já tem .desktop (alvo: ficheiro .desktop ou comando)
+#         c = ferramenta de terminal (abre um terminal com uma nota; alvo: comando)
+#         x = corre o comando no terminal e espera por Enter
+#         w = abre um endereço web no Brave
+# Só entra no menu o que estiver instalado.
+
+Web|g|brave-browser|Brave|Navegador, com as políticas do FerrazOS
+Web|w|https://github.com|GitHub|Repositórios e código
+Web|w|https://app.netlify.com|Netlify|Alojamento dos sites
+Web|w|https://claude.ai|Claude|Assistente de IA
+Web|w|https://login.tailscale.com/admin/machines|Tailscale (consola)|As máquinas da rede privada
+
+Desenvolvimento/Editores e IA|g|codium|VSCodium|Editor de código
+Desenvolvimento/Editores e IA|c|claude|Claude Code|Agente de programação no terminal
+Desenvolvimento/Editores e IA|x|ferraz-instalar-cursor|Cursor (instalar)|Descarrega o editor Cursor (AppImage oficial)
+Desenvolvimento/Editores e IA|g|lazarus|Lazarus|IDE de Pascal
+Desenvolvimento/Editores e IA|c|nvim|Neovim|Editor modal
+Desenvolvimento/Editores e IA|g|mousepad|Mousepad|Editor de texto simples
+Desenvolvimento/Linguagens e compiladores|c|python3|Python 3|Interpretador e venv
+Desenvolvimento/Linguagens e compiladores|c|node|Node.js|JavaScript no servidor
+Desenvolvimento/Linguagens e compiladores|c|fpc|Free Pascal|Compilador de Pascal
+Desenvolvimento/Linguagens e compiladores|c|go|Go|Compilador de Go
+Desenvolvimento/Linguagens e compiladores|c|gcc|GCC|C e C++
+Desenvolvimento/Contentores e versões|c|docker|Docker|Contentores
+Desenvolvimento/Contentores e versões|c|git|Git|Controlo de versões
+Desenvolvimento/Contentores e versões|c|tmux|tmux|Várias sessões no mesmo terminal
+
+Hacking/Recolha de informação|c|nmap|Nmap|Mapeamento de rede e portas
+Hacking/Recolha de informação|c|masscan|Masscan|Varrimento de portas muito rápido
+Hacking/Recolha de informação|c|arp-scan|arp-scan|Quem está na rede local
+Hacking/Recolha de informação|c|netdiscover|Netdiscover|Descoberta por ARP
+Hacking/Recolha de informação|c|whois|whois|Quem registou o domínio
+Hacking/Recolha de informação|c|dig|dig|Consultas DNS
+Hacking/Recolha de informação|c|dnsrecon|DNSRecon|Enumeração de DNS
+Hacking/Recolha de informação|c|recon-ng|Recon-ng|Framework de OSINT
+Hacking/Recolha de informação|c|dmitry|DMitry|Recolha de informação de um alvo
+Hacking/Recolha de informação|c|sublist3r|Sublist3r|Subdomínios
+Hacking/Recolha de informação|c|sherlock|Sherlock|Contas por nome de utilizador
+Hacking/Recolha de informação|c|whatweb|WhatWeb|Tecnologias de um site
+Hacking/Recolha de informação|c|exiftool|ExifTool|Metadados de ficheiros
+
+Hacking/Aplicações web|c|sqlmap|sqlmap|Injeção de SQL
+Hacking/Aplicações web|c|nikto|Nikto|Vulnerabilidades de servidores web
+Hacking/Aplicações web|c|gobuster|Gobuster|Diretórios e subdomínios
+Hacking/Aplicações web|c|ffuf|ffuf|Fuzzing web rápido
+Hacking/Aplicações web|c|dirb|dirb|Diretórios por dicionário
+Hacking/Aplicações web|c|wfuzz|wfuzz|Fuzzing de pedidos
+Hacking/Aplicações web|c|wapiti|Wapiti|Scanner de vulnerabilidades web
+Hacking/Aplicações web|c|sslscan|sslscan|Cifras e certificados TLS
+Hacking/Aplicações web|c|testssl.sh|testssl.sh|Auditoria de TLS
+Hacking/Aplicações web|c|mitmproxy|mitmproxy|Proxy que intercepta tráfego
+
+Hacking/Exploits e engenharia inversa|c|msfconsole|Metasploit|Framework de exploração
+Hacking/Exploits e engenharia inversa|c|msfvenom|msfvenom|Gerador de payloads
+Hacking/Exploits e engenharia inversa|c|pwn|pwntools|Biblioteca para CTF e exploits
+Hacking/Exploits e engenharia inversa|c|r2|radare2|Análise e engenharia inversa
+Hacking/Exploits e engenharia inversa|c|gdb|GDB|Depurador
+Hacking/Exploits e engenharia inversa|c|checksec|checksec|Proteções de um binário
+Hacking/Exploits e engenharia inversa|c|nasm|NASM|Assembler
+Hacking/Exploits e engenharia inversa|c|ltrace|ltrace|Chamadas a bibliotecas
+Hacking/Exploits e engenharia inversa|c|strace|strace|Chamadas ao sistema
+
+Hacking/Wi-Fi|c|wifite|Wifite|Auditoria Wi-Fi automática
+Hacking/Wi-Fi|c|airmon-ng|airmon-ng|Modo monitor
+Hacking/Wi-Fi|c|airodump-ng|airodump-ng|Captura de redes e handshakes
+Hacking/Wi-Fi|c|aireplay-ng|aireplay-ng|Injeção de pacotes
+Hacking/Wi-Fi|c|aircrack-ng|aircrack-ng|Quebra de chaves WEP/WPA
+Hacking/Wi-Fi|c|reaver|Reaver|Ataque a WPS
+Hacking/Wi-Fi|c|bully|Bully|Ataque a WPS (alternativa)
+Hacking/Wi-Fi|c|pixiewps|PixieWPS|Pixie Dust (WPS)
+Hacking/Wi-Fi|c|mdk4|mdk4|Testes de stress Wi-Fi
+Hacking/Wi-Fi|c|hcxdumptool|hcxdumptool|Captura para hashcat
+Hacking/Wi-Fi|c|hcxpcapngtool|hcxpcapngtool|Converte capturas para hashcat
+Hacking/Wi-Fi|c|cowpatty|coWPAtty|WPA-PSK por dicionário
+Hacking/Wi-Fi|c|macchanger|MAC Changer|Mudar o endereço MAC
+Hacking/Wi-Fi|c|wavemon|wavemon|Sinal Wi-Fi em tempo real
+
+Hacking/Hardware e rádio|c|minicom|minicom|Consola série
+Hacking/Hardware e rádio|c|picocom|picocom|Consola série mínima
+Hacking/Hardware e rádio|g|cutecom|CuteCom|Terminal série gráfico
+Hacking/Hardware e rádio|g|gtkterm|GtkTerm|Terminal série gráfico
+Hacking/Hardware e rádio|c|openocd|OpenOCD|JTAG e SWD
+Hacking/Hardware e rádio|c|flashrom|flashrom|Ler e escrever chips de flash
+Hacking/Hardware e rádio|c|avrdude|avrdude|Programar AVR e Arduino
+Hacking/Hardware e rádio|c|esptool|esptool|Programar ESP32 e ESP8266
+Hacking/Hardware e rádio|c|st-flash|st-flash|Programar STM32
+Hacking/Hardware e rádio|c|dfu-util|dfu-util|Atualizar firmware por USB
+Hacking/Hardware e rádio|c|i2cdetect|i2c-tools|Dispositivos I2C
+Hacking/Hardware e rádio|c|sigrok-cli|sigrok-cli|Analisador lógico
+Hacking/Hardware e rádio|g|pulseview|PulseView|Analisador lógico gráfico
+Hacking/Hardware e rádio|c|rtl_test|RTL-SDR|Rádio definido por software
+Hacking/Hardware e rádio|g|gqrx|Gqrx|Receptor SDR
+Hacking/Hardware e rádio|c|ubertooth-util|Ubertooth|Bluetooth de baixo nível
+Hacking/Hardware e rádio|c|candump|can-utils|Barramento CAN (carros)
+Hacking/Hardware e rádio|c|lsusb|lsusb|Listar dispositivos USB
+
+Hacking/Palavras-passe|c|john|John the Ripper|Quebra de hashes
+Hacking/Palavras-passe|c|hashcat|hashcat|Quebra com GPU
+Hacking/Palavras-passe|c|hydra|Hydra|Ataques de login por rede
+Hacking/Palavras-passe|c|medusa|Medusa|Ataques de login paralelos
+Hacking/Palavras-passe|c|crunch|crunch|Gerar dicionários
+Hacking/Palavras-passe|c|cewl|CeWL|Dicionário a partir de um site
+Hacking/Palavras-passe|c|hashid|hashid|Identificar o tipo de hash
+
+Hacking/Redes e sniffing|g|wireshark|Wireshark|Análise de tráfego
+Hacking/Redes e sniffing|c|tcpdump|tcpdump|Captura no terminal
+Hacking/Redes e sniffing|g|ettercap|Ettercap|Man-in-the-middle
+Hacking/Redes e sniffing|c|socat|socat|Ligações entre sockets
+Hacking/Redes e sniffing|c|nc|netcat|A faca suíça das ligações
+Hacking/Redes e sniffing|c|iperf3|iperf3|Débito de rede
+Hacking/Redes e sniffing|c|mtr|mtr|Traceroute contínuo
+
+Hacking/Pós-exploração e túneis|c|sshuttle|sshuttle|VPN sobre SSH
+Hacking/Pós-exploração e túneis|c|proxychains4|proxychains|Encaminhar por proxies e Tor
+Hacking/Pós-exploração e túneis|c|smbclient|smbclient|Partilhas SMB
+Hacking/Pós-exploração e túneis|c|tor|Tor|Rede Tor
+
+Hacking/Forense e auditoria|c|binwalk|binwalk|Firmware e ficheiros embebidos
+Hacking/Forense e auditoria|c|foremost|foremost|Recuperar ficheiros
+Hacking/Forense e auditoria|c|testdisk|TestDisk|Recuperar partições
+Hacking/Forense e auditoria|c|fls|The Sleuth Kit|Análise forense de discos
+Hacking/Forense e auditoria|c|steghide|steghide|Esteganografia
+Hacking/Forense e auditoria|c|ddrescue|ddrescue|Copiar discos com erros
+Hacking/Forense e auditoria|c|chkrootkit|chkrootkit|Procurar rootkits
+Hacking/Forense e auditoria|c|rkhunter|rkhunter|Procurar rootkits (alternativa)
+Hacking/Forense e auditoria|c|lynis|Lynis|Auditoria de segurança do sistema
+
+Laboratório|g|virt-manager|Máquinas virtuais|Gestor de VMs (KVM)
+Laboratório|g|remmina|Remmina|Ligações remotas (RDP, VNC, SSH)
+Laboratório|g|ferraz-rustdesk|RustDesk|Acesso remoto só pelo Tailscale
+Laboratório|c|tailscale|Tailscale|A rede privada do laboratório
+Laboratório|c|wg|WireGuard|VPN
+Laboratório|c|ssh|SSH|Ligações seguras
+
+Criptografia e cofre|g|keepassxc|KeePassXC|Palavras-passe
+Criptografia e cofre|c|gpg|GnuPG|Chaves e assinaturas
+Criptografia e cofre|c|age|age|Cifrar ficheiros, simples
+Criptografia e cofre|c|openssl|OpenSSL|Certificados e cifras
+Criptografia e cofre|c|cryptsetup|cryptsetup|Discos cifrados (LUKS)
+Criptografia e cofre|c|ykman|YubiKey Manager|Chaves de segurança
+Criptografia e cofre|g|org.gnome.DiskUtility|Discos|Partições e discos
+
+Estudo|g|cherrytree|CherryTree|Notas em árvore
+Estudo|g|xournalpp|Xournal++|Notas manuscritas e PDFs
+Estudo|g|wireshark|Wireshark|Ver os protocolos a sério
+Estudo|g|org.gnome.DiskUtility|Discos|Treinar com partições
+
+Relatórios e escritório|g|libreoffice-writer|Writer|Relatórios
+Relatórios e escritório|g|libreoffice-calc|Calc|Folhas de cálculo
+Relatórios e escritório|g|libreoffice-impress|Impress|Apresentações
+Relatórios e escritório|c|pandoc|Pandoc|Converter Markdown em PDF/Word
+Relatórios e escritório|g|flameshot|Flameshot|Capturas de ecrã com anotações
+Relatórios e escritório|g|atril|Atril|Ler PDFs
+
+Multimédia|g|vlc|VLC|Vídeo e áudio

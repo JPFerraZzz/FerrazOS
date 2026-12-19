@@ -1,0 +1,9 @@
+[
+  {"nome": "Portefólio", "tipo": "website", "descricao": "O meu site pessoal: 3D, acessível, em PT e EN.", "url": "https://jpferraz.netlify.app", "repo": ""},
+  {"nome": "NeatPad", "tipo": "app-web", "descricao": "Bloco de notas técnico para quem aprende e trabalha em IT.", "url": "https://neatpad.duckdns.org", "repo": "https://github.com/JPFerraZzz/neatpad"},
+  {"nome": "Swissversal", "tipo": "app-web", "descricao": "Canivete suíço de ficheiros: conversor, corruptor e reparador.", "url": "https://swissversal.duckdns.org", "repo": "https://github.com/JPFerraZzz/swissversal"},
+  {"nome": "FerrazWeb", "tipo": "website", "descricao": "Protótipo do site de apresentação e portal de carreiras.", "url": "", "repo": ""},
+  {"nome": "ZeroBirus", "tipo": "fisico", "descricao": "Ferramenta portátil para Windows que corre de uma pen de reparação e remove mineradores e malware.", "url": "", "repo": "https://github.com/JPFerraZzz/ZeroBirus"},
+  {"nome": "FerrazTV", "tipo": "app", "descricao": "App Android TV que abre o Jellyfin do laboratório pelo Tailscale.", "url": "", "repo": ""},
+  {"nome": "FerrazOS", "tipo": "fisico", "descricao": "Este sistema: ISO live com cofre cifrado, que corre numa pen.", "url": "", "repo": ""}
+]
