@@ -25,7 +25,7 @@
 <body>
 <nav class="margem">
   <a class="marca" href="#topo"><img src="img/cursor.svg" alt="" width="13" height="19"><span>FERRAZ<span class="os">OS</span></span></a>
-  <div class="ligacoes"><a href="#sistema">Sistema</a><a href="#modos">Modos</a><a href="#ferramentas">Ferramentas</a><a href="#porque">Porquê</a></div>
+  <div class="ligacoes"><a href="#sistema">Sistema</a><a href="#modos">Modos</a><a href="#versoes">Versões</a><a href="#ferramentas">Ferramentas</a><a href="#porque">Porquê</a></div>
   <button type="button" class="tema" role="switch" aria-checked="false" aria-label="Tema claro"><i></i></button>
   <a class="botao pequeno" href="https://github.com/JPFerraZzz/FerrazOS#instalar">Instalar</a>
 </nav>
@@ -53,6 +53,29 @@
     <article><img src="img/login.webp" alt="Ecrã de entrada do FerrazOS" width="1280" height="800" loading="lazy"><h3>Pen live</h3><p>Liga a pen a qualquer computador e tens o teu sistema. Ao desligar, nada fica guardado. Com o cofre cifrado, só fica o que lá puseres.</p></article>
     <article><img src="img/instalador.webp" alt="Instalador do FerrazOS" width="1280" height="800" loading="lazy"><h3>Instalado no disco</h3><p>O instalador trata do disco, cifra-o e cria o teu utilizador. Depois ocupa cerca de 8 GB.</p></article>
   </div>
+</section>
+
+<section class="versoes margem" id="versoes">
+  <h2>Escolhe a versão</h2>
+  <div class="dois">
+    <article>
+      <h3>Live (LiveOS)</h3>
+      <p>Corre a partir da pen, sem instalar. Pode ter um cofre cifrado para guardar ficheiros.</p>
+      <dl><div><dt>Imagem</dt><dd><code>ferrazos-1.0-live-amd64.iso</code></dd></div><div><dt>Tamanho</dt><dd>4,8 GB</dd></div><div><dt>Processador</dt><dd>64 bits (x86-64)</dd></div><div><dt>Memória</dt><dd>4 GB (testado); 8 GB recomendados</dd></div><div><dt>Pen</dt><dd>8 GB ou mais; 32 GB com cofre</dd></div><div><dt>Disco do PC</dt><dd>Não é usado</dd></div><div><dt>Ao desligar</dt><dd>Só fica o que estiver no cofre</dd></div></dl>
+      <a class="botao" href="https://github.com/JPFerraZzz/FerrazOS#pen-live">Como gravar a pen</a>
+    </article>
+    <article>
+      <h3>Instalação (Installer)</h3>
+      <p>Instala o FerrazOS no disco do computador, cifrado.</p>
+      <dl><div><dt>Imagem</dt><dd><code>ferrazos-1.0-instalar-amd64.iso</code></dd></div><div><dt>Tamanho</dt><dd>4,8 GB</dd></div><div><dt>Processador</dt><dd>64 bits (x86-64)</dd></div><div><dt>Memória</dt><dd>4 GB (testado); 8 GB recomendados</dd></div><div><dt>Disco</dt><dd>30 GB ou mais; ocupa cerca de 8 GB</dd></div><div><dt>Pen</dt><dd>8 GB ou mais</dd></div><div><dt>Atenção</dt><dd>O disco escolhido é apagado</dd></div></dl>
+      <a class="botao" href="https://github.com/JPFerraZzz/FerrazOS#instalar-no-pc">Como instalar</a>
+    </article>
+  </div>
+  <div class="especificacoes">
+    <h3>Especificações do sistema</h3>
+    <dl><div><dt>Versão</dt><dd>FerrazOS 1.0</dd></div><div><dt>Base</dt><dd>Ubuntu 26.04 LTS</dd></div><div><dt>Kernel</dt><dd>Linux 7.0</dd></div><div><dt>Ambiente</dt><dd>XFCE 4.20</dd></div><div><dt>Arquitetura</dt><dd>amd64 (x86-64)</dd></div><div><dt>Arranque</dt><dd>UEFI, com Secure Boot</dd></div><div><dt>Cifra do disco</dt><dd>LUKS2</dd></div><div><dt>Sistema de ficheiros</dt><dd>btrfs com compressão zstd</dd></div><div><dt>Instalador</dt><dd>Calamares 3.3</dd></div><div><dt>Idioma e teclado</dt><dd>Português de Portugal</dd></div><div><dt>Testes</dt><dd>Máquina virtual; ainda não em hardware real</dd></div></dl>
+  </div>
+  <p class="antes">As imagens não são distribuídas: cada pessoa constrói as suas a partir do código.</p>
 </section>
 
 <section class="seguranca margem">
@@ -112,7 +135,8 @@ sudo ./ferramentas/gravar-pen.sh \
 
 <footer class="margem">
   <span class="marca">FERRAZ<span class="os">OS</span></span>
-  <a href="https://github.com/JPFerraZzz/FerrazOS">Código no GitHub</a>
+  <span class="rodape-ligacoes"><a href="privacidade.html">Privacidade (RGPD e LGPD)</a><a href="termos.html">Termos e avisos legais</a><a href="https://github.com/JPFerraZzz/FerrazOS">Código no GitHub</a></span>
+  <p>Projeto pessoal, sem fins comerciais. Fornecido sem garantias. Não é afiliado nem aprovado pela Canonical, Apple, Offensive Security ou outras marcas referidas.</p>
 </footer>
 <script src="site.js"></script>
 </body>
