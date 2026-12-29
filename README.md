@@ -24,7 +24,7 @@ As imagens passam o limite de 2 GB por ficheiro do GitHub, por isso constróis a
 | Computador | 64 bits (x86-64) com UEFI |
 | Testado com | 4 GB de RAM e disco de 30 GB |
 | Espaço depois de instalado | cerca de 8 GB |
-| Pen | 8 GB ou mais; maior se quiseres cofre |
+| Pen | Com `gravar-pen.sh`: 16 GB ou mais (32 GB recomendados com cofre). Com Ventoy (ainda não testado): 8 GB ou mais |
 | Para construir | Linux, Docker, cerca de 60 GB livres e internet |
 
 ### Construir as imagens
