@@ -1,6 +1,8 @@
 #!/bin/bash
 echo '⚡ Zeus empunha o raio: a atualizar o Olimpo...'
-sudo apt-get update && sudo apt-get full-upgrade && sudo fwupdmgr refresh --force; fwupdmgr get-updates
+# na live o kernel vem do ISO: "upgrade" deixa-o retido e não enche a RAM
+if grep -qw boot=live /proc/cmdline; then modo=upgrade; else modo=full-upgrade; fi
+sudo apt-get update && sudo apt-get $modo && sudo fwupdmgr refresh --force; fwupdmgr get-updates
 if grep -qw boot=live /proc/cmdline; then
   echo; echo "Atenção: no modo live o kernel vem do ISO. Para o atualizar, reconstrói o ISO e regrava a pen."
 fi
