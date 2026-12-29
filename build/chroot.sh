@@ -53,6 +53,8 @@ apt-get update
 # ---------- Pacotes ----------
 instalar $(lista base)
 instalar --no-install-recommends $(lista desktop)
+# sem recomendados: rkhunter e chkrootkit arrastavam o postfix (porta 25 à escuta)
+instalar --no-install-recommends rkhunter chkrootkit
 for g in office dev rede media seguranca estudo cripto lab; do instalar $(lista $g); done
 instalar brave-browser tailscale codium
 
