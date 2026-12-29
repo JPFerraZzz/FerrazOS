@@ -3,137 +3,146 @@
 <meta charset="utf-8">
 <title>Widgets FerrazOS</title>
 <style>
-:root { --menta:#bee6ff; --aqua:#2878eb; --ceu:#78b4ff; --ouro:#ff6a1f; --coral:#ff6a1f; --tinta:#ffffff; --mudo:#8fa6d8; --vidro:rgba(4,10,36,.86); }
+:root { --azul:#4a9dff; --verde:#4cd964; --laranja:#ff8a3d; --vermelho:#ff5b56; --tinta:#fff; --mudo:#a3aecb; --chip:rgba(255,255,255,.09); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: transparent; overflow: hidden; font-family: 'Hanken Grotesk', 'Hanken Grotesk Regular', sans-serif; color: var(--tinta); user-select: none; cursor: default; }
-#raiz { width: 380px; transform-origin: top left; display: flex; flex-direction: column; gap: 12px; padding: 4px; }
-
-.cartao { position: relative; border-radius: 0; padding: 16px 18px; background: rgba(4,10,36,.88); border: 1px solid rgba(190,230,255,.28); border-top: 3px solid #ff6a1f; box-shadow: none; overflow: hidden; }
-
-.cartao::after { content: ''; position: absolute; left: 9px; top: 9px; width: 14px; height: 14px; border-left: 2px solid var(--ouro); border-top: 2px solid var(--ouro); border-radius: 3px 0 0 0; opacity: .85; pointer-events: none; }
-.rotulo { font-size: 10.5px; letter-spacing: .26em; text-transform: uppercase; color: var(--mudo); font-weight: 700; margin: 0 0 12px 14px; display: flex; justify-content: space-between; }
-.rotulo b { color: var(--ouro); font-weight: 700; letter-spacing: .12em; }
-.grande { font-family: 'Syne', sans-serif; font-weight: 800; letter-spacing: -.03em; }
+#raiz { width: 380px; transform-origin: top left; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 4px; }
+.cartao { border-radius: 24px; padding: 14px 16px; background: rgba(22,28,52,.84); box-shadow: inset 0 0 0 1px rgba(255,255,255,.10); overflow: hidden; min-width: 0; }
+.quad { height: 179px; }
+.larga { grid-column: 1 / -1; }
+.rotulo { font-size: 13px; font-weight: 700; color: var(--mudo); display: flex; justify-content: space-between; gap: 6px; margin-bottom: 8px; white-space: nowrap; }
+.rotulo b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 
 /* relógio */
-#hora { font-size: 78px; line-height: .9; }
-#hora i { font-style: normal; color: var(--ouro); animation: pisca 2s steps(1) infinite; }
-@keyframes pisca { 50% { opacity: .35; } }
-#data { margin-top: 8px; font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; color: #bcd0f5; font-weight: 600; }
-#saud { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
-.pilula { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 0; font-size: 12px; font-weight: 600; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); color: #e6efff; }
-.pilula .ponto { width: 8px; height: 8px; border-radius: 0; background: var(--mudo); box-shadow: 0 0 0 3px rgba(255,255,255,.05); }
-.pilula.on .ponto { background: var(--menta); box-shadow: 0 0 10px var(--menta); }
-.pilula.aviso .ponto { background: var(--coral); box-shadow: 0 0 10px var(--coral); }
-.pilula.ouro .ponto { background: var(--ouro); box-shadow: 0 0 10px var(--ouro); }
+#c-relogio { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+#mostrador { width: 122px; height: 122px; }
+#mostrador line { stroke: #fff; stroke-linecap: round; }
+#hora { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-/* medidores */
-#aneis { display: flex; justify-content: space-around; }
-.anel { text-align: center; width: 100px; }
-.anel svg { width: 92px; height: 92px; transform: rotate(-90deg); }
-.anel .pista { fill: none; stroke: rgba(255,255,255,.09); stroke-width: 8; }
-.anel .barra { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1); }
-.anel .valor { margin-top: -62px; height: 32px; font-size: 22px; font-family: 'Syne', sans-serif; font-weight: 800; }
-.anel .valor small { font-size: 11px; color: var(--mudo); font-family: 'Hanken Grotesk', sans-serif; font-weight: 600; }
-.anel .nome { margin-top: 28px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--mudo); font-weight: 700; }
-.anel .sub { font-size: 11.5px; color: #bcd0f5; margin-top: 2px; }
-svg.linha { width: 100%; height: 54px; margin-top: 12px; display: block; }
-.dupla { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; color: #bcd0f5; }
-.dupla b { color: var(--tinta); font-weight: 700; }
+/* calendário */
+#mes { color: var(--vermelho); text-transform: uppercase; font-size: 12px; font-weight: 800; letter-spacing: .04em; }
+#data { display: none; }
+#cal { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; line-height: 19px; font-weight: 600; margin-top: 6px; font-variant-numeric: tabular-nums; }
+#cal small { font-size: 10px; color: var(--mudo); }
+#cal .fds { color: var(--mudo); }
+#cal .hoje { background: var(--vermelho); color: #fff; border-radius: 50%; width: 19px; height: 19px; margin: auto; }
 
-/* rede */
-.linha-rede { display: flex; align-items: center; gap: 12px; }
-.sinal { display: flex; gap: 3px; align-items: flex-end; height: 22px; }
-.sinal i { width: 5px; border-radius: 0; background: rgba(255,255,255,.14); }
-.sinal i.c { background: linear-gradient(to top, var(--aqua), var(--menta)); }
-.rede-nome { font-size: 17px; font-weight: 700; }
-.rede-ip { font-size: 12px; color: var(--mudo); margin-top: 2px; font-variant-numeric: tabular-nums; }
-.vel { display: flex; gap: 10px; margin-top: 12px; }
-.vel div { flex: 1; padding: 8px 11px; border-radius: 0; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
-.vel small { display: block; font-size: 10px; letter-spacing: .2em; color: var(--mudo); font-weight: 700; }
-.vel span { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; }
-.vel .d span { color: var(--menta); } .vel .u span { color: var(--ceu); }
+/* saudação */
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 16px; border-radius: 18px; }
+#saud { display: flex; flex-direction: column; font-size: 14px; font-weight: 700; min-width: 0; }
+#saud span + span { font-size: 12px; font-weight: 500; color: var(--mudo); }
+#user { display: none; }
+.pilula { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 20px; font-size: 12px; font-weight: 600; background: var(--chip); white-space: nowrap; }
+.pilula .ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--mudo); flex: none; }
+.pilula.on .ponto { background: var(--verde); }
+.pilula.aviso .ponto { background: var(--vermelho); }
+.pilula.ouro .ponto { background: var(--laranja); }
+.modo { cursor: pointer; }
 
-/* cofre */
-.barra-cofre { height: 10px; border-radius: 0; background: rgba(255,255,255,.09); overflow: hidden; margin: 12px 0 8px; }
-.barra-cofre i { display: block; height: 100%; width: 0; border-radius: 0; background: linear-gradient(90deg, var(--aqua), var(--menta)); transition: width .9s cubic-bezier(.2,.8,.2,1); }
-#cofre-txt { font-size: 12.5px; color: #bcd0f5; display: flex; justify-content: space-between; }
+/* sistema */
+#aneis { display: flex; justify-content: space-between; }
+.anel { text-align: center; width: 100px; position: relative; }
+.anel svg { width: 78px; height: 78px; transform: rotate(-90deg); }
+.anel .pista { fill: none; stroke: rgba(255,255,255,.11); stroke-width: 10; }
+.anel .barra { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset .6s ease; }
+.anel .valor { position: absolute; left: 0; right: 0; top: 27px; font-size: 19px; font-weight: 800; }
+.anel .valor small { font-size: 11px; color: var(--mudo); }
+.anel .nome { font-size: 12px; font-weight: 700; margin-top: 2px; }
+.anel .sub { font-size: 11px; color: var(--mudo); }
+svg.linha { width: 100%; height: 28px; margin-top: 6px; display: block; }
+.dupla { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; color: var(--mudo); }
+
+/* rede e sessão */
+.sinal { display: none; }
+.rede-nome { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rede-ip { font-size: 11.5px; color: var(--mudo); font-variant-numeric: tabular-nums; }
+.vel { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vel .d::before { content: '↓ '; color: var(--verde); } .vel .u::before { content: '↑ '; color: var(--azul); }
+#l-rede { display: none; }
+.estados { display: flex; gap: 5px; margin-top: 7px; }
+.estados .pilula { padding: 3px 8px; font-size: 10.5px; gap: 5px; min-width: 0; }
+#t-ts, #t-fw { overflow: hidden; text-overflow: ellipsis; max-width: 56px; }
+.barra-cofre { height: 7px; border-radius: 4px; background: rgba(255,255,255,.11); overflow: hidden; margin: 8px 0 5px; }
+.barra-cofre i { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--azul); transition: width .6s ease; }
+#cofre-txt { font-size: 11px; color: var(--mudo); display: flex; justify-content: space-between; white-space: nowrap; overflow: hidden; height: 15px; }
+#cofre-nome { white-space: normal; line-height: 1.2; font-size: 14px; height: 34px; overflow: hidden; }
+.grande-btn { width: 100%; margin-top: 9px; padding: 7px 8px; border-radius: 20px; font: 700 12px 'Hanken Grotesk', sans-serif; color: #fff; border: 0; cursor: pointer; background: var(--azul); }
+.grande-btn:hover { filter: brightness(1.12); } .grande-btn:active { transform: scale(.97); }
+.grande-btn.off, .grande-btn.ouro { background: var(--chip); }
+.par { display: flex; gap: 6px; }
 
 /* projetos */
-#projetos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.proj { padding: 9px 11px; border-radius: 0; background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.09); cursor: pointer; transition: transform .15s, border-color .15s, background .15s; }
-.proj:hover { transform: translateY(-2px); border-color: var(--ouro); background: rgba(255,106,31,.14); }
-.proj b { display: block; font-size: 13.5px; font-weight: 700; }
-.proj span { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; }
-.t-website span { color: var(--ceu); } .t-app-web span { color: var(--menta); } .t-fisico span { color: var(--ouro); } .t-app span { color: var(--coral); }
+#projetos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.proj { padding: 7px 9px; border-radius: 13px; background: var(--chip); cursor: pointer; min-width: 0; }
+.proj:hover { background: rgba(255,255,255,.18); }
+.proj b { display: block; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.proj span { font-size: 10.5px; font-weight: 600; }
+.t-website span { color: var(--azul); } .t-app-web span { color: var(--verde); } .t-fisico span { color: var(--laranja); } .t-app span { color: var(--vermelho); }
 
-/* atalhos */
-#atalhos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-.at { aspect-ratio: 1; border-radius: 0; display: grid; place-items: center; cursor: pointer; background: rgba(190,230,255,.08); border: 1px solid rgba(190,230,255,.25); box-shadow: none; transition: transform .15s, border-color .15s; }
-.at:hover { transform: translateY(-3px); border-color: var(--menta); }
-.at:active { transform: translateY(0) scale(.96); }
-.at svg { width: 24px; height: 24px; fill: none; stroke: var(--menta); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.at.ouro svg { stroke: var(--ouro); }
-.grande-btn { width: 100%; margin-top: 12px; padding: 11px 14px; border-radius: 0; font: 700 13px 'Hanken Grotesk', sans-serif; letter-spacing: .04em; color: #fff; border: 0; cursor: pointer;
-  background: #ff6a1f; color: #fff; box-shadow: none; transition: transform .15s, filter .15s; }
-.grande-btn:hover { transform: translateY(-2px); filter: brightness(1.08); } .grande-btn:active { transform: scale(.98); }
-.grande-btn.off { background: #2878eb; color: #fff; box-shadow: none; }
-.grande-btn.ouro { background: #bee6ff; color: #040a24; box-shadow: none; }
-.par { display: flex; gap: 10px; } .par .grande-btn { margin-top: 12px; }
-.modo { position: absolute; right: 16px; top: 38px; cursor: pointer; }
-.cartao { animation: entra .7s cubic-bezier(.2,.9,.2,1) backwards; }
-.cartao:nth-child(1) { animation-delay: .1s } .cartao:nth-child(2) { animation-delay: .25s } .cartao:nth-child(3) { animation-delay: .4s }
-.cartao:nth-child(4) { animation-delay: .55s } .cartao:nth-child(5) { animation-delay: .7s } .cartao:nth-child(6) { animation-delay: .85s }
-@keyframes entra { from { opacity: 0; transform: translateX(40px); } }
+/* atalhos (doca) */
+#atalhos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 9px; }
+.at { aspect-ratio: 1; border-radius: 14px; display: grid; place-items: center; cursor: pointer; background: var(--azul); transition: transform .15s; }
+.at:nth-child(1) { background: #20242f; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.at:nth-child(2) { background: var(--laranja); }
+.at:nth-child(4) { background: #8e8e93; }
+.at:nth-child(5) { background: #af6bf0; }
+.at:nth-child(6) { background: var(--vermelho); }
+.at:hover { transform: scale(1.09); }
+.at:active { transform: scale(.95); }
+.at svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 </style>
 <div id="raiz">
-  <section class="cartao" id="c-relogio">
-    <div class="rotulo"><span>Agora</span><b id="user"></b></div>
-    <div class="pilula modo" id="modo-pill" data-a="central" title="Mudar de modo (Super+Espaço)"><i class="ponto"></i><span id="modo-t">Normal</span></div>
-    <div style="padding-left:14px">
-      <div id="hora" class="grande"></div>
-      <div id="data"></div>
-      <div id="saud"><span class="pilula ouro"><i class="ponto"></i><span id="saudacao"></span></span><span class="pilula"><i class="ponto"></i><span id="tempo-on">a ligar…</span></span></div>
-    </div>
+  <section class="cartao quad" id="c-relogio">
+    <svg id="mostrador" viewBox="0 0 100 100"></svg>
+    <div id="hora"></div>
   </section>
 
-  <section class="cartao">
+  <section class="cartao quad">
+    <div id="mes"></div>
+    <div id="cal"></div>
+    <div id="data"></div><b id="user"></b>
+  </section>
+
+  <section class="cartao larga topo">
+    <div id="saud"><span id="saudacao"></span><span id="tempo-on">a ligar…</span></div>
+    <div class="pilula modo" id="modo-pill" data-a="central" title="Mudar de modo (Super+Espaço)"><i class="ponto"></i><span id="modo-t">Normal</span></div>
+  </section>
+
+  <section class="cartao larga">
     <div class="rotulo"><span>Sistema</span><b id="temp"></b></div>
     <div id="aneis">
-      <div class="anel"><svg viewBox="0 0 100 100"><defs><linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bee6ff"/><stop offset="1" stop-color="#2878eb"/></linearGradient><linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#78b4ff"/><stop offset="1" stop-color="#2878eb"/></linearGradient><linearGradient id="gC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffaa6e"/><stop offset="1" stop-color="#ff6a1f"/></linearGradient></defs><circle class="pista" cx="50" cy="50" r="40"/><circle class="barra" id="b-cpu" cx="50" cy="50" r="40" stroke="url(#gA)"/></svg><div class="valor"><span id="v-cpu">0</span><small>%</small></div><div class="nome">CPU</div></div>
+      <div class="anel"><svg viewBox="0 0 100 100"><defs><linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a9dff"/><stop offset="1" stop-color="#4a9dff"/></linearGradient><linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4cd964"/><stop offset="1" stop-color="#4cd964"/></linearGradient><linearGradient id="gC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><circle class="pista" cx="50" cy="50" r="40"/><circle class="barra" id="b-cpu" cx="50" cy="50" r="40" stroke="url(#gA)"/></svg><div class="valor"><span id="v-cpu">0</span><small>%</small></div><div class="nome">CPU</div></div>
       <div class="anel"><svg viewBox="0 0 100 100"><circle class="pista" cx="50" cy="50" r="40"/><circle class="barra" id="b-ram" cx="50" cy="50" r="40" stroke="url(#gB)"/></svg><div class="valor"><span id="v-ram">0</span><small>%</small></div><div class="nome">Memória</div><div class="sub" id="s-ram"></div></div>
       <div class="anel"><svg viewBox="0 0 100 100"><circle class="pista" cx="50" cy="50" r="40"/><circle class="barra" id="b-disco" cx="50" cy="50" r="40" stroke="url(#gC)"/></svg><div class="valor"><span id="v-disco">0</span><small>%</small></div><div class="nome">Disco</div><div class="sub" id="s-disco"></div></div>
     </div>
     <svg class="linha" id="l-cpu" viewBox="0 0 320 54" preserveAspectRatio="none"></svg>
-    <div class="dupla"><span>Atividade do CPU · 60 s</span><span id="bat"></span></div>
+    <div class="dupla"><span>CPU nos últimos 60 s</span><span id="bat"></span></div>
   </section>
 
-  <section class="cartao">
+  <section class="cartao quad">
     <div class="rotulo"><span>Rede</span><b id="rede-tipo"></b></div>
-    <div class="linha-rede">
-      <div class="sinal" id="sinal"><i style="height:6px"></i><i style="height:10px"></i><i style="height:15px"></i><i style="height:21px"></i></div>
-      <div><div class="rede-nome" id="rede-nome">Sem ligação</div><div class="rede-ip" id="rede-ip"></div></div>
-    </div>
-    <div class="vel"><div class="d"><small>RECEBER</small><span id="rx">0 B/s</span></div><div class="u"><small>ENVIAR</small><span id="tx">0 B/s</span></div></div>
+    <div class="sinal" id="sinal"><i></i><i></i><i></i><i></i></div>
+    <div class="rede-nome" id="rede-nome">Sem ligação</div><div class="rede-ip" id="rede-ip"></div>
+    <div class="vel"><span class="d" id="rx">0 B/s</span><span class="u" id="tx">0 B/s</span></div>
     <svg class="linha" id="l-rede" viewBox="0 0 320 54" preserveAspectRatio="none"></svg>
-    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><span class="pilula" id="p-ts"><i class="ponto"></i><span id="t-ts">Tailscale</span></span><span class="pilula" id="p-fw"><i class="ponto"></i><span id="t-fw">Firewall</span></span></div>
+    <div class="estados"><span class="pilula" id="p-ts"><i class="ponto"></i><span id="t-ts">Tailscale</span></span><span class="pilula" id="p-fw"><i class="ponto"></i><span id="t-fw">Firewall</span></span></div>
     <button class="grande-btn" id="btn-ts" data-a="tailscale"><span id="btn-ts-t">Ligar Tailscale</span></button>
   </section>
 
-  <section class="cartao">
+  <section class="cartao quad">
     <div class="rotulo"><span>Sessão</span><b id="modo-sigla"></b></div>
-    <div class="rede-nome" id="cofre-nome" style="padding-left:14px;font-size:16px"></div>
+    <div class="rede-nome" id="cofre-nome"></div>
     <div class="barra-cofre"><i id="cofre-barra"></i></div>
     <div id="cofre-txt"><span id="cofre-a"></span><span id="cofre-b"></span></div>
-    <div class="par"><button class="grande-btn" data-a="cofre">Ver espaço do cofre</button><button class="grande-btn ouro" id="btn-inst" data-a="instalar" style="display:none">Instalar no disco</button></div>
+    <div class="par"><button class="grande-btn" data-a="cofre">Ver espaço</button><button class="grande-btn ouro" id="btn-inst" data-a="instalar" style="display:none">Instalar</button></div>
   </section>
 
-  <section class="cartao">
-    <div class="rotulo"><span>Projetos</span><b>abrir</b></div>
+  <section class="cartao larga">
+    <div class="rotulo"><span>Projetos</span></div>
     <div id="projetos"></div>
   </section>
 
-  <section class="cartao" style="padding:14px 16px">
+  <section class="cartao larga">
     <div id="atalhos">
       <div class="at" data-a="terminal" title="Terminal"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 10l3 2-3 2M12 15h5"/></svg></div>
       <div class="at" data-a="navegador" title="Brave"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></div>
@@ -168,11 +177,22 @@ function linha(svg, series, cores, max) {
 }
 
 function relogio() {
-  const d = new Date(), h = String(d.getHours()).padStart(2, '0'), m = String(d.getMinutes()).padStart(2, '0');
-  $('hora').innerHTML = `${h}<i>:</i>${m}`;
-  $('data').textContent = d.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' });
-  const hr = d.getHours();
-  $('saudacao').textContent = (hr < 6 ? 'Boa madrugada' : hr < 13 ? 'Bom dia' : hr < 20 ? 'Boa tarde' : 'Boa noite') + (window.__user ? ', ' + window.__user : '');
+  const d = new Date(), h = d.getHours(), m = d.getMinutes();
+  $('hora').textContent = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+  // mostrador analógico
+  const raio = (ang, r) => [50 + r * Math.sin(ang), 50 - r * Math.cos(ang)];
+  const traco = (ang, a, b, w, cor) => { const p = raio(ang, a), q = raio(ang, b); return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke-width="${w}"${cor ? ` style="stroke:${cor}"` : ''}/>`; };
+  let svg = '';
+  for (let i = 0; i < 12; i++) svg += traco(i * Math.PI / 6, 43, 48, i % 3 ? 1.4 : 2.8, i % 3 ? '#8b95b5' : null);
+  svg += traco((h % 12 + m / 60) * Math.PI / 6, -5, 25, 4.6) + traco(m * Math.PI / 30, -7, 38, 3) + '<circle cx="50" cy="50" r="3.6" fill="#ff8a3d"/>';
+  $('mostrador').innerHTML = svg;
+  // calendário do mês, semana a começar à segunda
+  $('mes').textContent = d.toLocaleDateString('pt-PT', { month: 'long' });
+  const ini = (new Date(d.getFullYear(), d.getMonth(), 1).getDay() + 6) % 7, n = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  let cal = [...'STQQSSD'].map(x => `<small>${x}</small>`).join('') + '<span></span>'.repeat(ini);
+  for (let i = 1; i <= n; i++) cal += `<span class="${i === d.getDate() ? 'hoje' : (ini + i - 1) % 7 > 4 ? 'fds' : ''}">${i}</span>`;
+  $('cal').innerHTML = cal;
+  $('saudacao').textContent = (h < 6 ? 'Boa madrugada' : h < 13 ? 'Bom dia' : h < 20 ? 'Boa tarde' : 'Boa noite') + (window.__user ? ', ' + window.__user : '');
 }
 
 const F = window.F = {
@@ -183,7 +203,7 @@ const F = window.F = {
     $('s-disco').textContent = d.disco.livre.toFixed(0) + ' GB livres';
     $('temp').textContent = d.temp != null ? d.temp.toFixed(0) + ' °C' : '';
     $('bat').textContent = d.bateria ? (d.bateria.carregar ? '⚡ ' : '') + d.bateria.pct + '% bateria' : 'ligado à corrente';
-    hist.cpu.push(d.cpu); hist.cpu.shift(); linha($('l-cpu'), [hist.cpu], ['#bee6ff'], 100);
+    hist.cpu.push(d.cpu); hist.cpu.shift(); linha($('l-cpu'), [hist.cpu], ['#4a9dff'], 100);
     const up = d.uptime; $('tempo-on').textContent = 'ligado há ' + (up >= 3600 ? Math.floor(up / 3600) + ' h ' + Math.floor(up % 3600 / 60) + ' min' : Math.max(1, Math.floor(up / 60)) + ' min');
     // rede
     const r = d.rede; $('rede-tipo').textContent = r.tipo || '';
@@ -192,8 +212,8 @@ const F = window.F = {
     for (let i = 0; i < 4; i++) bars[i].className = i < nivel ? 'c' : '';
     $('rx').textContent = bytes(r.rx); $('tx').textContent = bytes(r.tx);
     hist.rx.push(r.rx); hist.rx.shift(); hist.tx.push(r.tx); hist.tx.shift(); linha($('l-rede'), [hist.rx, hist.tx], ['#bee6ff', '#78b4ff']);
-    const ts = d.tailscale; $('p-ts').className = 'pilula ' + (ts.on ? 'on' : ''); $('t-ts').textContent = ts.on ? 'Tailscale · ' + ts.ip + (ts.peers ? ' · ' + ts.peers + ' ligados' : '') : 'Tailscale desligado';
-    $('p-fw').className = 'pilula ' + (d.firewall ? 'on' : 'aviso'); $('t-fw').textContent = d.firewall ? 'Firewall ativa' : 'Firewall inativa';
+    const ts = d.tailscale; $('p-ts').title = ts.on ? ts.ip + (ts.peers ? ' · ' + ts.peers + ' ligados' : '') : 'desligado'; $('p-ts').className = 'pilula ' + (ts.on ? 'on' : ''); $('t-ts').textContent = 'Tailscale';
+    $('p-fw').className = 'pilula ' + (d.firewall ? 'on' : 'aviso'); $('t-fw').textContent = 'Firewall';
     const b = $('btn-ts'); b.className = 'grande-btn ' + (ts.on ? 'off' : ''); $('btn-ts-t').textContent = ts.on ? 'Desligar Tailscale' : 'Ligar Tailscale';
     $('btn-inst').style.display = d.instalar ? '' : 'none';
     const nomes = { normal: 'Normal', foco: 'Foco', hacking: 'Hacking', poupanca: 'Poupança' }; $('modo-t').textContent = 'Modo ' + (nomes[d.modo] || d.modo);
