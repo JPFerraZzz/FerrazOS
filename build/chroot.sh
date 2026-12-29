@@ -120,7 +120,7 @@ grep -q '^KEYMAP=y' /etc/initramfs-tools/initramfs.conf || echo KEYMAP=y >> /etc
 if ! id ferraz >/dev/null 2>&1; then
   useradd -m -s /bin/bash -c "Ferraz" ferraz
 fi
-for g in sudo adm cdrom dip plugdev lpadmin netdev wireshark; do
+for g in sudo adm cdrom dip plugdev lpadmin netdev wireshark libvirt; do
   getent group $g >/dev/null && usermod -aG $g ferraz
 done
 echo 'ferraz:ferraz' | chpasswd
