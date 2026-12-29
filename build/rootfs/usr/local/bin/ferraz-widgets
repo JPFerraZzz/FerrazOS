@@ -206,10 +206,7 @@ def ao_mensagem(_cm, res):
         if alvo and alvo.startswith("https://"):
             subprocess.Popen(["brave-browser", alvo], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     elif a == "tailscale":
-        def alterna():
-            on = dados.lento["tailscale"]["on"]
-            subprocess.run(["pkexec", "tailscale", "down" if on else "up"], capture_output=True)
-        threading.Thread(target=alterna, daemon=True).start()
+        subprocess.Popen(["ferraz-tailscale-alternar"])
     elif a in ACOES:
         subprocess.Popen(ACOES[a], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 

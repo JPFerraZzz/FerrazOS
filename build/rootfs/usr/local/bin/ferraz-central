@@ -22,7 +22,7 @@ case "$escolha" in
   "Modo Hacking"*) exec ferraz-modo hacking ;;
   "Modo Poupança"*) exec ferraz-modo poupanca ;;
   "Modo Normal"*) exec ferraz-modo normal ;;
-  Tailscale*) if tailscale status >/dev/null 2>&1; then pkexec tailscale down && notify-send "Tailscale" "Desligado"; else pkexec tailscale up && notify-send "Tailscale" "Ligado"; fi ;;
+  Tailscale*) exec ferraz-tailscale-alternar ;;
   Wi-Fi*) exec nm-connection-editor ;;
   Diagnóstico*) exec xfce4-terminal --hold -e ferraz-diagnostico ;;
   Captura*) exec xfce4-screenshooter ;;
