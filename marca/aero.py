@@ -318,10 +318,11 @@ def grub(ttf_ui):
     for fam, tam in (("FerrazUI", 18), ("FerrazUI", 22), ("FerrazUI", 34)):
         subprocess.run(["grub-mkfont", "-s", str(tam), "-n", fam, "-o", str(d / f"{fam}-{tam}.pf2"), str(ttf_ui)], check=True)
     # Barra de seleção em vidro menta (fatiada em esquerda / centro / direita, como o GRUB pede).
+    # PNG24: o GRUB não desenha PNG de paleta com 2 bits, que é o que sai por omissão numa barra de duas cores.
     pill = '<rect x="0" y="0" width="400" height="48" fill="#ff6a1f"/><rect x="0" y="0" width="400" height="3" fill="#ffaa6e"/>'
     render(svg(pill, 400, 48, "0 0 400 48"), tmp / "pill.png", 400)
     for nome_f, geo in (("select_w.png", "16x48+0+0"), ("select_c.png", "4x48+198+0"), ("select_e.png", "16x48+384+0")):
-        subprocess.run(["convert", str(tmp / "pill.png"), "-crop", geo, "+repage", str(d / nome_f)], check=True)
+        subprocess.run(["convert", str(tmp / "pill.png"), "-crop", geo, "+repage", "-depth", "8", "PNG24:" + str(d / nome_f)], check=True)
 
 
 if __name__ == "__main__":
