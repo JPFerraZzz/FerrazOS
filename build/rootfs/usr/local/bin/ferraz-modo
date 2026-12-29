@@ -2,7 +2,8 @@
 # Perfis de uso: foco | hacking | poupanca | normal
 modo="${1:-normal}"
 mkdir -p "$HOME/.config/ferrazos"; echo "$modo" > "$HOME/.config/ferrazos/modo"
-nota() { notify-send -i ferrazos "Modo $modo" "$1"; }
+nome=$modo; [ "$modo" = poupanca ] && nome=poupança
+nota() { notify-send -i ferrazos "Modo $nome" "$1"; }
 case "$modo" in
   foco)
     powerprofilesctl set performance 2>/dev/null
