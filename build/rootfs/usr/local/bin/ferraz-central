@@ -27,7 +27,7 @@ case "$escolha" in
   Diagnóstico*) exec xfce4-terminal --hold -e ferraz-diagnostico ;;
   Captura*) exec xfce4-screenshooter ;;
   Bloquear*) exec xflock4 ;;
-  Cofre*) exec xfce4-terminal --hold -e "bash -c 'df -h /run/live/persistence/* 2>/dev/null || df -h /'" ;;
+  Cofre*) exec xfce4-terminal -e "bash -c 'df -h /run/live/persistence/* 2>/dev/null || df -h /; read -rp \"Enter para fechar\"'" ;;
   Instalar\ Cursor*) exec xfce4-terminal --hold -e ferraz-instalar-cursor ;;
   Instalar\ o\ Ferraz*) exec sh -c "pkexec env DISPLAY=\$DISPLAY XAUTHORITY=\$XAUTHORITY calamares" ;;
   Terminal*) exec xfce4-terminal ;;

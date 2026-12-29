@@ -27,7 +27,7 @@ ACOES = {
     "terminal": ["xfce4-terminal"], "navegador": ["brave-browser"], "ficheiros": ["thunar"],
     "captura": ["xfce4-screenshooter"], "projetos": ["ferraz-projetos"], "bloquear": ["ferraz-bloquear"],
     "central": ["ferraz-central"], "instalar": ["sh", "-c", "pkexec env DISPLAY=$DISPLAY XAUTHORITY=$XAUTHORITY calamares"], "papel": ["ferraz-papel-alternar"],
-    "cofre": ["xfce4-terminal", "--hold", "-e", "bash -c 'df -h /run/live/persistence/* 2>/dev/null || df -h /'"],
+    "cofre": ["xfce4-terminal", "-e", "bash -c 'df -h /run/live/persistence/* 2>/dev/null || df -h /; read -rp \"Enter para fechar\"'"],
 }
 
 
