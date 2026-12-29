@@ -1,0 +1,10 @@
+# Na live, o overlay não serve de upperdir: as camadas dos contentores ficam em RAM.
+[Unit]
+ConditionKernelCommandLine=boot=live
+Before=containerd.service
+
+[Mount]
+What=tmpfs
+Where=/var/lib/containerd
+Type=tmpfs
+Options=mode=0711,size=50%
