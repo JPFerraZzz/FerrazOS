@@ -28,7 +28,7 @@ window { background: #040a24; }
 .filtro { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); border-radius: 18px;
   color: #cfe3da; padding: 4px 14px; }
 .filtro:checked { background: #bee6ff; color: #040a24; border-color: #bee6ff; }
-.acao { background: background: #ff6a1f; color: #ffffff; border-radius: 0; border: 0; padding: 4px 14px; font-weight: 700; }
+.acao { background: #ff6a1f; color: #ffffff; border-radius: 0; border: 0; padding: 4px 14px; font-weight: 700; }
 .acao-sec { background: rgba(255,255,255,0.08); color: #eef3ef; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); padding: 4px 14px; }
 """
 
@@ -77,10 +77,10 @@ class Hub(Gtk.Window):
         self.fluxo.set_min_children_per_line(1)
         rolagem.add(self.fluxo)
         caixa.pack_start(rolagem, True, True, 0)
+        self.filtro = "todos"
         for p in self.projetos:
             self.fluxo.add(self.cartao(p))
         self.fluxo.set_filter_func(self.passa)
-        self.filtro = "todos"
         self.botoes["todos"].set_active(True)
 
     def cartao(self, p):
