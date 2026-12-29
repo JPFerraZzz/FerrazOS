@@ -19,6 +19,8 @@ if grep -qw ferraz.instalar /proc/cmdline; then
   install -m 755 /usr/share/ferrazos/instalar-ferrazos.desktop "$D/"
   gio set -t string "$D/instalar-ferrazos.desktop" metadata::xfce-exe-checksum \
     "$(sha256sum "$D/instalar-ferrazos.desktop" | cut -d' ' -f1)" 2>/dev/null
+  # o XML tem os ícones da secretária desligados: aqui o do instalador tem de aparecer
+  xfconf-query -c xfce4-desktop -p /desktop-icons/style -n -t int -s 2
   # abre logo o instalador; sem intro nem assistente
   exec gio launch "$D/instalar-ferrazos.desktop"
 fi
