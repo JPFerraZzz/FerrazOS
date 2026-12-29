@@ -167,8 +167,14 @@ def projetos():
 LISTA = projetos()
 dados = Dados()
 ecra = Gdk.Screen.get_default()
-mon = ecra.get_display().get_primary_monitor() or ecra.get_display().get_monitor(0)
-geo = mon.get_workarea()  # já desconta o painel
+
+
+def area():
+    d = ecra.get_display()
+    return (d.get_primary_monitor() or d.get_monitor(0)).get_workarea()  # já desconta o painel
+
+
+geo = area()
 
 jan = Gtk.Window()
 jan.set_decorated(False)
@@ -184,6 +190,22 @@ if vis:
     jan.set_visual(vis)
 jan.set_default_size(LARGURA, geo.height - 2 * MARGEM)
 jan.move(geo.x + geo.width - LARGURA - MARGEM, geo.y + MARGEM)
+
+
+def recolocar():
+    g = area()
+    jan.resize(LARGURA, g.height - 2 * MARGEM)
+    jan.move(g.x + g.width - LARGURA - MARGEM, g.y + MARGEM)
+    return False
+
+
+def mudou_ecra(*_):
+    # o painel só atualiza a área útil um instante depois da mudança de resolução
+    GLib.timeout_add(1500, recolocar)
+
+
+ecra.connect("monitors-changed", mudou_ecra)
+ecra.connect("size-changed", mudou_ecra)
 
 cm = WebKit2.UserContentManager()
 cm.register_script_message_handler("f")
