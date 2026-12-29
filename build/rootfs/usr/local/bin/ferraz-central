@@ -13,7 +13,7 @@ escolha="$(printf '%s\n' \
  "Bloquear ecrã" \
  "Cofre — ver espaço usado" \
  "Instalar Cursor" \
- $(grep -qw ferraz.instalar /proc/cmdline && echo "Instalar o FerrazOS no disco") \
+ "$(grep -qw ferraz.instalar /proc/cmdline && echo "Instalar o FerrazOS no disco")" \
  "Terminal" | grep . | cmd "FerrazOS")"
 case "$escolha" in
   Projetos*) exec ferraz-projetos ;;
