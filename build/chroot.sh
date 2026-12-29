@@ -78,6 +78,8 @@ if [ "$(dpkg-query -W -f='${Version}' rustdesk 2>/dev/null || true)" != "$RUSTDE
   echo "$RUSTDESK_SHA  /tmp/rustdesk.deb" | sha256sum -c -
   instalar /tmp/rustdesk.deb
 fi
+# o pacote não instala a unidade dentro do chroot; o ciclo "systemctl disable" deixa-a desligada
+install -m 644 /usr/share/rustdesk/files/systemd/rustdesk.service /etc/systemd/system/rustdesk.service
 
 # ---------- Identidade ----------
 dpkg-divert --list /usr/lib/os-release | grep -q . || \
